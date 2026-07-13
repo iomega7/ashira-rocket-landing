@@ -1,0 +1,1853 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ashira's Rocket Landing! 🚀</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: #1a1140;
+    font-family: "Comic Sans MS", "Chalkboard SE", "Comic Neue", cursive, sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: 100vh;
+    padding: 12px;
+    color: #fff;
+    transition: background .4s;
+  }
+  body.artemis { background: #04050c; font-family: "Avenir Next", "Helvetica Neue", Arial, sans-serif; }
+  h1 {
+    font-size: 28px;
+    margin: 6px 0 8px;
+    text-shadow: 3px 3px 0 #120a30;
+    letter-spacing: 1px;
+  }
+  body.artemis h1 { text-shadow: 0 0 14px #2a4a8f; letter-spacing: 3px; }
+  #themeBar { display: flex; gap: 10px; margin-bottom: 10px; align-items: center; flex-wrap: wrap; justify-content: center; }
+  #diffGroup { display: flex; gap: 6px; align-items: center; margin-left: 14px; }
+  #diffLabel { font-size: 14px; opacity: .8; margin-right: 2px; }
+  .diffBtn {
+    font-family: inherit;
+    font-size: 15px;
+    width: 42px;
+    height: 46px;
+    border: 3px solid transparent;
+    border-radius: 14px;
+    background: rgba(255,255,255,.12);
+    color: #fff;
+    cursor: pointer;
+    transition: all .15s;
+    line-height: 1.1;
+    padding: 4px 0 2px;
+  }
+  .diffBtn small { display: block; font-size: 9px; color: #ffd93d; letter-spacing: 1px; min-height: 11px; }
+  .diffBtn:hover { background: rgba(255,255,255,.22); }
+  .diffBtn.active { background: #6bcB77; color: #0c3312; border-color: #fff; }
+  .diffBtn.active small { color: #7a4f00; }
+  body.artemis .diffBtn.active { background: #30d158; }
+  .themeBtn, .modeBtn {
+    font-family: inherit;
+    font-size: 15px;
+    padding: 7px 18px;
+    border: 3px solid transparent;
+    border-radius: 30px;
+    background: rgba(255,255,255,.12);
+    color: #fff;
+    cursor: pointer;
+    transition: all .15s;
+  }
+  .modeBtn { font-size: 13px; padding: 6px 14px; }
+  #modeGroup { display: flex; gap: 6px; margin-left: 14px; }
+  .themeBtn:hover, .modeBtn:hover { background: rgba(255,255,255,.22); }
+  .themeBtn.active, .modeBtn.active { background: #ffd93d; color: #4a2c00; border-color: #fff; }
+  body.artemis .themeBtn.active, body.artemis .modeBtn.active { background: #d94f2b; color: #fff; }
+  #gameWrap { position: relative; width: min(900px, 100%); }
+  canvas {
+    width: 100%;
+    display: block;
+    border-radius: 20px;
+    box-shadow: 0 10px 30px rgba(0,0,0,.5);
+    border: 5px solid #ffd93d;
+    transition: border-color .4s;
+  }
+  body.artemis canvas { border-color: #3c4250; }
+  #overlay {
+    position: absolute;
+    inset: 0;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 14px;
+    background: rgba(20, 10, 50, .45);
+    border-radius: 20px;
+    text-align: center;
+  }
+  body.artemis #overlay { background: rgba(2, 4, 12, .55); }
+  #overlay.show { display: flex; }
+  #overlayTitle {
+    font-size: clamp(30px, 6vw, 54px);
+    text-shadow: 4px 4px 0 #120a30;
+    animation: pop .4s ease-out;
+  }
+  #overlayStars { font-size: clamp(28px, 5vw, 44px); letter-spacing: 6px; }
+  #overlayMsg { font-size: clamp(15px, 2.5vw, 20px); text-shadow: 2px 2px 0 #120a30; }
+  #retryBtn {
+    font-family: inherit;
+    font-size: clamp(18px, 3vw, 26px);
+    padding: 12px 34px;
+    border: none;
+    border-radius: 40px;
+    background: #ffd93d;
+    color: #4a2c00;
+    cursor: pointer;
+    box-shadow: 0 6px 0 #c9a316;
+    transition: transform .1s;
+  }
+  body.artemis #retryBtn { background: #d94f2b; color: #fff; box-shadow: 0 6px 0 #8f3018; }
+  #retryBtn:hover { transform: scale(1.06); }
+  #retryBtn:active { transform: translateY(4px); box-shadow: 0 2px 0 #c9a316; }
+  @keyframes pop {
+    0% { transform: scale(.3); }
+    70% { transform: scale(1.15); }
+    100% { transform: scale(1); }
+  }
+  #hint {
+    margin-top: 10px;
+    font-size: 15px;
+    opacity: .85;
+    text-shadow: 2px 2px 0 #120a30;
+  }
+  #touchControls {
+    display: none;
+    width: min(900px, 100%);
+    margin-top: 12px;
+    justify-content: space-between;
+    align-items: center;
+  }
+  body.touch #touchControls { display: flex; }
+  #steerBtns { display: flex; gap: 16px; }
+  .tbtn {
+    width: 68px;
+    height: 68px;
+    border-radius: 50%;
+    border: 3px solid rgba(255,255,255,.55);
+    background: rgba(255,255,255,.18);
+    color: #fff;
+    font-size: 24px;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .tbtn.pressed { background: rgba(255,255,255,.45); transform: scale(.94); }
+  #tThrust {
+    width: 82px;
+    height: 82px;
+    font-size: 32px;
+    background: rgba(255,217,61,.28);
+    border-color: rgba(255,217,61,.75);
+  }
+  #tThrust.pressed { background: rgba(255,217,61,.55); }
+  body.artemis #tThrust { background: rgba(217,79,43,.3); border-color: rgba(217,79,43,.8); }
+  body.artemis #tThrust.pressed { background: rgba(217,79,43,.6); }
+</style>
+</head>
+<body>
+<h1 id="title">🚀 Ashira's Rocket Landing!</h1>
+<div id="themeBar">
+  <button class="themeBtn active" data-theme="kid">🧸 Kid</button>
+  <button class="themeBtn" data-theme="artemis">🌕 Artemis SLS</button>
+  <span id="diffGroup">
+    <span id="diffLabel">Level</span>
+    <button class="diffBtn active" data-d="1">1</button>
+    <button class="diffBtn" data-d="2">2</button>
+    <button class="diffBtn" data-d="3">3</button>
+    <button class="diffBtn" data-d="4">4</button>
+    <button class="diffBtn" data-d="5">5</button>
+  </span>
+  <span id="modeGroup">
+    <button class="modeBtn active" data-mode="landing">🛬 Landing</button>
+    <button class="modeBtn" data-mode="full">🛫 Full mission</button>
+  </span>
+  <button id="muteBtn" class="modeBtn" title="Sound on/off">🔊</button>
+</div>
+<div id="gameWrap">
+  <canvas id="game" width="900" height="560"></canvas>
+  <div id="overlay">
+    <div id="overlayTitle"></div>
+    <div id="overlayStars"></div>
+    <div id="overlayMsg"></div>
+    <button id="retryBtn">Play Again!</button>
+  </div>
+</div>
+<div id="touchControls">
+  <span id="steerBtns">
+    <button class="tbtn" id="tLeft">◀</button>
+    <button class="tbtn" id="tRight">▶</button>
+  </span>
+  <button class="tbtn" id="tThrust">▲</button>
+</div>
+<div id="hint">⬆️ blast off &nbsp;·&nbsp; ⬅️ ➡️ steer &nbsp;·&nbsp; 1–5 pick a level &nbsp;·&nbsp; land gently on the pad!</div>
+
+<script>
+(() => {
+  const canvas = document.getElementById('game');
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  const overlay = document.getElementById('overlay');
+  const overlayTitle = document.getElementById('overlayTitle');
+  const overlayStars = document.getElementById('overlayStars');
+  const overlayMsg = document.getElementById('overlayMsg');
+  const retryBtn = document.getElementById('retryBtn');
+  const titleEl = document.getElementById('title');
+
+  // ---------- themes ----------
+  const THEMES = {
+    kid: {
+      title: "🚀 Ashira's Rocket Landing!",
+      gravity: 32, mainThrust: 78, sideThrust: 55,
+      mainBurn: 5, sideBurn: 2,
+      safeVy: 65, safeVx: 45,
+      startMsg: 'Press ⬆️ to blast off!',
+      retryLabel: 'Play Again!',
+      winTitle: 'Great Landing!',
+      winMsgs: ['Phew — you made it! A bit wobbly! 😅', 'Nice one! Just a little bumpy. 😄', 'Feather-soft! The astronaut is cheering! 🎉'],
+      loseTitle: 'Boing! 💫',
+      loseMsg: 'The rocket got dizzy! Land slowly on the stripy pad.',
+      abortTitle: 'Whoopsie! 🎈',
+      abortMsg: 'The rocket wobbled off course! Stay between the lines.',
+      sepFailTitle: 'Oh no, too heavy! 💫',
+      sepFailMsg: 'You forgot to drop the boosters! Press ▲ when the green bar lights up.',
+    },
+    artemis: {
+      title: "🌕 ASHIRA'S SLS LANDER",
+      gravity: 42, mainThrust: 92, sideThrust: 62,
+      mainBurn: 6, sideBurn: 2.5,
+      safeVy: 50, safeVx: 32,
+      startMsg: 'Press ⬆️ to launch!',
+      retryLabel: 'New Mission',
+      winMsgs: ['Hard landing — but the crew is safe.', 'Solid touchdown. Houston approves.', 'Textbook landing, Commander. 🌕'],
+      winTitle: 'Touchdown Confirmed!',
+      loseTitle: 'Lander Down! 💥',
+      loseMsg: 'Mission scrubbed — watch your descent rate, Commander.',
+      abortTitle: 'Launch Scrubbed!',
+      abortMsg: 'The stack left the guidance corridor. Steady on the way up, Commander.',
+      sepFailTitle: 'Staging Failure!',
+      sepFailMsg: 'Separation window missed. Hit ▲ inside the green zone, Commander.',
+    },
+  };
+  let themeName = 'kid';
+  const T = () => THEMES[themeName];
+
+  // ---------- difficulty (1-5) ----------
+  // each level: narrower pad, less fuel, heavier gravity, stricter speed limits, more wind
+  const DIFFS = [
+    { padW: 150, fuel: 100, grav: 1.0,  safe: 1.0,  wind: 0 },
+    { padW: 130, fuel: 88,  grav: 1.1,  safe: 0.95, wind: 0 },
+    { padW: 110, fuel: 74,  grav: 1.2,  safe: 0.85, wind: 14 },
+    { padW: 95,  fuel: 62,  grav: 1.3,  safe: 0.78, wind: 24 },
+    { padW: 80,  fuel: 50,  grav: 1.42, safe: 0.7,  wind: 34 },
+  ];
+  let difficulty = 1;
+  const D = () => DIFFS[difficulty - 1];
+
+  // ---------- persistent best stars (per theme x level) ----------
+  const STARS_KEY = 'rocketRescueStars';
+  let bestStars = {};
+  try { bestStars = JSON.parse(localStorage.getItem(STARS_KEY)) || {}; } catch (e) { bestStars = {}; }
+  ['kid', 'artemis'].forEach(t => {
+    if (!Array.isArray(bestStars[t]) || bestStars[t].length !== 5) bestStars[t] = [0, 0, 0, 0, 0];
+  });
+  function saveStars() {
+    try { localStorage.setItem(STARS_KEY, JSON.stringify(bestStars)); } catch (e) {}
+  }
+  function refreshDiffBtns() {
+    document.querySelectorAll('.diffBtn').forEach(b => {
+      const s = bestStars[themeName][+b.dataset.d - 1];
+      b.innerHTML = b.dataset.d + '<small>' + (s ? '★'.repeat(s) : '&nbsp;') + '</small>';
+    });
+  }
+  const gravity = () => T().gravity * D().grav;
+  const limVy = () => Math.round(T().safeVy * D().safe);
+  const limVx = () => Math.round(T().safeVx * D().safe);
+
+  // ---------- world ----------
+  let groundPhase = 0;
+  function groundY(x) {
+    return H - 64 + Math.sin(x * 0.011 + groundPhase) * 16 + Math.sin(x * 0.027 + groundPhase * 2) * 8;
+  }
+
+  let pad = { x: 0, y: 0 };   // x = left edge, y = top of the support posts
+
+  // ---------- rocket ----------
+  const rocket = {
+    x: 0, y: 0, vx: 0, vy: 0,
+    w: 44, h: 74,
+    fuel: 100,
+    thrustMain: false,
+    face: 'happy',           // happy | worried | scared | dizzy | joy
+    wobble: 0,
+  };
+  const rocketBottom = () => rocket.y + rocket.h / 2 + 10; // legs stick out a bit
+
+  // ---------- state ----------
+  let state = 'ready';        // ready | flying | landed | crashed
+  let keys = {};
+  let confetti = [];
+  let dizzyStars = [];
+  let puffs = [];
+  let stars = [];
+  let tPrev = 0;
+  let elapsed = 0;
+  let landVx = 0, landVy = 0;
+  let gustPhase = 0;
+  let windNow = 0;
+
+  function makeStars() {
+    stars = [];
+    for (let i = 0; i < 60; i++) {
+      stars.push({
+        x: Math.random() * W,
+        y: Math.random() * (H - 160),
+        r: 1 + Math.random() * 2.2,
+        tw: Math.random() * Math.PI * 2,
+        speed: 0.5 + Math.random() * 2,
+      });
+    }
+  }
+
+  function reset() {
+    groundPhase = Math.random() * 10;
+    const padCx = 110 + Math.random() * (W - 220);
+    pad.x = padCx - D().padW / 2;
+    // pad surface sits a little above the hills on posts
+    pad.y = Math.min(groundY(padCx - D().padW / 2), groundY(padCx + D().padW / 2)) - 34;
+
+    // start away from the pad so there's something to do
+    const startLeft = padCx > W / 2;
+    rocket.x = startLeft ? 120 : W - 120;
+    rocket.y = 90;
+    rocket.vx = startLeft ? 25 : -25;
+    rocket.vy = 0;
+    rocket.fuel = D().fuel;
+    rocket.face = 'happy';
+    rocket.wobble = 0;
+
+    confetti = [];
+    dizzyStars = [];
+    puffs = [];
+    elapsed = 0;
+    gustPhase = Math.random() * 20;
+    windNow = 0;
+    state = 'ready';
+    overlay.classList.remove('show');
+    makeStars();
+    if (mode === 'full') setupLaunch();
+  }
+
+  function setTheme(name) {
+    themeName = name;
+    document.body.classList.toggle('artemis', name === 'artemis');
+    titleEl.textContent = T().title;
+    retryBtn.textContent = T().retryLabel;
+    document.querySelectorAll('.themeBtn').forEach(b =>
+      b.classList.toggle('active', b.dataset.theme === name));
+    refreshDiffBtns();
+    reset();
+  }
+  document.querySelectorAll('.themeBtn').forEach(btn => {
+    btn.addEventListener('click', () => { initAudio(); setTheme(btn.dataset.theme); btn.blur(); });
+  });
+
+  function setDifficulty(n) {
+    difficulty = Math.min(5, Math.max(1, n));
+    document.querySelectorAll('.diffBtn').forEach(b =>
+      b.classList.toggle('active', +b.dataset.d === difficulty));
+    reset();
+  }
+  document.querySelectorAll('.diffBtn').forEach(btn => {
+    btn.addEventListener('click', () => { initAudio(); setDifficulty(+btn.dataset.d); btn.blur(); });
+  });
+
+  function setMode(m) {
+    mode = m;
+    document.querySelectorAll('.modeBtn').forEach(b => b.classList.toggle('active', b.dataset.mode === m));
+    reset();
+  }
+  document.querySelectorAll('.modeBtn').forEach(btn => {
+    if (btn.id === 'muteBtn') return;
+    btn.addEventListener('click', () => { initAudio(); setMode(btn.dataset.mode); btn.blur(); });
+  });
+
+
+  // ---------- input ----------
+  window.addEventListener('keydown', (e) => {
+    if (['ArrowUp', 'ArrowLeft', 'ArrowRight', ' '].includes(e.key)) e.preventDefault();
+    keys[e.key] = true;
+    initAudio();
+    if (['1', '2', '3', '4', '5'].includes(e.key) && state !== 'flying' && state !== 'ascent') setDifficulty(+e.key);
+    primaryPress(e.key);
+    if ((state === 'landed' || state === 'crashed' || state === 'aborted') && (e.key === ' ' || e.key === 'r' || e.key === 'R' || e.key === 'Enter')) {
+      reset();
+    }
+  });
+  window.addEventListener('keyup', (e) => { keys[e.key] = false; });
+  retryBtn.addEventListener('click', () => { initAudio(); reset(); retryBtn.blur(); });
+
+  // ---------- touch controls ----------
+  const isTouch = window.matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
+  if (isTouch) document.body.classList.add('touch');
+  function bindTouch(id, key) {
+    const el = document.getElementById(id);
+    const press = (e) => {
+      e.preventDefault();
+      initAudio();
+      keys[key] = true;
+      el.classList.add('pressed');
+      primaryPress(key);
+    };
+    const release = (e) => {
+      e.preventDefault();
+      keys[key] = false;
+      el.classList.remove('pressed');
+    };
+    el.addEventListener('pointerdown', press);
+    el.addEventListener('pointerup', release);
+    el.addEventListener('pointercancel', release);
+    el.addEventListener('pointerleave', release);
+    el.addEventListener('contextmenu', (e) => e.preventDefault());
+  }
+  bindTouch('tLeft', 'ArrowLeft');
+  bindTouch('tRight', 'ArrowRight');
+  bindTouch('tThrust', 'ArrowUp');
+
+  // ---------- sound (Web Audio, no files) ----------
+  let ac = null, master = null, mainGain = null, sideGain = null;
+  let muted = false;
+  try { muted = localStorage.getItem('rocketRescueMuted') === '1'; } catch (e) {}
+  function initAudio() {
+    if (ac) return;
+    try {
+      ac = new (window.AudioContext || window.webkitAudioContext)();
+
+      // everything routes through one master gain so mute is a single knob
+      master = ac.createGain();
+      master.gain.value = muted ? 0 : 1;
+      master.connect(ac.destination);
+
+      // shared noise source
+      const bufferSize = ac.sampleRate * 1;
+      const buffer = ac.createBuffer(1, bufferSize, ac.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+      const noise = ac.createBufferSource();
+      noise.buffer = buffer;
+      noise.loop = true;
+
+      // main engine: big rumble = filtered noise + deep sub oscillator + crackle
+      mainGain = ac.createGain();
+      mainGain.gain.value = 0;
+
+      const rumbleFilter = ac.createBiquadFilter();
+      rumbleFilter.type = 'lowpass';
+      rumbleFilter.frequency.value = 420;
+      noise.connect(rumbleFilter).connect(mainGain);
+
+      const sub = ac.createOscillator();
+      sub.type = 'sawtooth';
+      sub.frequency.value = 48;
+      const subFilter = ac.createBiquadFilter();
+      subFilter.type = 'lowpass';
+      subFilter.frequency.value = 160;
+      const subGain = ac.createGain();
+      subGain.gain.value = 0.55;
+      sub.connect(subFilter).connect(subGain).connect(mainGain);
+      sub.start();
+
+      const crackle = ac.createBiquadFilter();
+      crackle.type = 'bandpass';
+      crackle.frequency.value = 1400;
+      crackle.Q.value = 0.7;
+      const crackleGain = ac.createGain();
+      crackleGain.gain.value = 0.25;
+      noise.connect(crackle).connect(crackleGain).connect(mainGain);
+
+      // slow throb so the rumble feels alive
+      const lfo = ac.createOscillator();
+      lfo.frequency.value = 7;
+      const lfoGain = ac.createGain();
+      lfoGain.gain.value = 90;
+      lfo.connect(lfoGain).connect(rumbleFilter.frequency);
+      lfo.start();
+
+      mainGain.connect(master);
+
+      // side thrusters: airy hiss
+      sideGain = ac.createGain();
+      sideGain.gain.value = 0;
+      const hiss = ac.createBiquadFilter();
+      hiss.type = 'highpass';
+      hiss.frequency.value = 2200;
+      noise.connect(hiss).connect(sideGain).connect(master);
+
+      noise.start();
+    } catch (err) { ac = null; }
+  }
+  function setThrustSound(on) {
+    if (!mainGain || !ac) return;
+    mainGain.gain.setTargetAtTime(on ? 0.34 : 0, ac.currentTime, on ? 0.04 : 0.09);
+  }
+  function setSideSound(on) {
+    if (!sideGain || !ac) return;
+    sideGain.gain.setTargetAtTime(on ? 0.09 : 0, ac.currentTime, 0.04);
+  }
+  function playJingle() {
+    if (!ac) return;
+    const notes = [523, 659, 784, 1047];
+    notes.forEach((f, i) => {
+      const o = ac.createOscillator(), g = ac.createGain();
+      o.type = 'triangle';
+      o.frequency.value = f;
+      g.gain.setValueAtTime(0.15, ac.currentTime + i * 0.14);
+      g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + i * 0.14 + 0.3);
+      o.connect(g).connect(master);
+      o.start(ac.currentTime + i * 0.14);
+      o.stop(ac.currentTime + i * 0.14 + 0.35);
+    });
+  }
+  function playBoing() {
+    if (!ac) return;
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(300, ac.currentTime);
+    o.frequency.exponentialRampToValueAtTime(60, ac.currentTime + 0.5);
+    g.gain.setValueAtTime(0.25, ac.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + 0.5);
+    o.connect(g).connect(master);
+    o.start();
+    o.stop(ac.currentTime + 0.55);
+  }
+  function playTick() {
+    if (!ac) return;
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = 'sine';
+    o.frequency.value = 700;
+    g.gain.setValueAtTime(0.09, ac.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + 0.08);
+    o.connect(g).connect(master);
+    o.start();
+    o.stop(ac.currentTime + 0.1);
+  }
+  function playAlert() {
+    if (!ac) return;
+    [0, 0.16].forEach(t => {
+      const o = ac.createOscillator(), g = ac.createGain();
+      o.type = 'sine';
+      o.frequency.value = 1180;
+      g.gain.setValueAtTime(0.18, ac.currentTime + t);
+      g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + t + 0.12);
+      o.connect(g).connect(master);
+      o.start(ac.currentTime + t);
+      o.stop(ac.currentTime + t + 0.14);
+    });
+  }
+  function playClunk() {
+    if (!ac) return;
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = 'square';
+    o.frequency.setValueAtTime(110, ac.currentTime);
+    o.frequency.exponentialRampToValueAtTime(50, ac.currentTime + 0.18);
+    g.gain.setValueAtTime(0.28, ac.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + 0.2);
+    o.connect(g).connect(master);
+    o.start();
+    o.stop(ac.currentTime + 0.22);
+  }
+  function playBoom() {
+    if (!ac) return;
+    const dur = 0.9;
+    const buffer = ac.createBuffer(1, ac.sampleRate * dur, ac.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < data.length; i++) {
+      data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / data.length, 2);
+    }
+    const src = ac.createBufferSource();
+    src.buffer = buffer;
+    const f = ac.createBiquadFilter();
+    f.type = 'lowpass';
+    f.frequency.setValueAtTime(600, ac.currentTime);
+    f.frequency.exponentialRampToValueAtTime(60, ac.currentTime + dur);
+    const g = ac.createGain();
+    g.gain.value = 0.6;
+    src.connect(f).connect(g).connect(master);
+    src.start();
+  }
+
+  // ---------- game over ----------
+  function land() {
+    state = 'landed';
+    rocket.vx = 0; rocket.vy = 0;
+    rocket.y = (pad.y - 14) - rocket.h / 2 - 10; // legs rest on the platform's drawn top
+    rocket.face = 'joy';
+    setThrustSound(false);
+    setSideSound(false);
+    playJingle();
+
+    const gentle = Math.abs(landVy) < limVy() * 0.45 && Math.abs(landVx) < limVx() * 0.5;
+    const okay   = Math.abs(landVy) < limVy() * 0.75;
+    const nStars = gentle ? 3 : okay ? 2 : 1;
+
+    for (let i = 0; i < 90; i++) {
+      confetti.push({
+        x: rocket.x + (Math.random() - 0.5) * 60,
+        y: rocket.y + (Math.random() - 0.5) * 40,
+        vx: (Math.random() - 0.5) * 260,
+        vy: -80 - Math.random() * 220,
+        color: ['#ff6b6b','#ffd93d','#6bcB77','#4d96ff','#ff9ff3','#feca57'][i % 6],
+        size: 4 + Math.random() * 6,
+        spin: Math.random() * Math.PI * 2,
+        vspin: (Math.random() - 0.5) * 10,
+      });
+    }
+    if (nStars > bestStars[themeName][difficulty - 1]) {
+      bestStars[themeName][difficulty - 1] = nStars;
+      saveStars();
+      refreshDiffBtns();
+    }
+    overlayTitle.textContent = T().winTitle;
+    overlayStars.textContent = '⭐'.repeat(nStars) + '☆'.repeat(3 - nStars);
+    overlayMsg.textContent = T().winMsgs[nStars - 1];
+    setTimeout(() => overlay.classList.add('show'), 700);
+  }
+
+  function crash() {
+    state = 'crashed';
+    rocket.vx = 0;
+    rocket.vy = -120; // bounce up
+    rocket.face = 'dizzy';
+    setThrustSound(false);
+    setSideSound(false);
+    if (themeName === 'kid') {
+      playBoing();
+      for (let i = 0; i < 5; i++) dizzyStars.push({ angle: (i / 5) * Math.PI * 2 });
+    } else {
+      playBoom();
+    }
+    overlayTitle.textContent = T().loseTitle;
+    overlayStars.textContent = '';
+    overlayMsg.textContent = T().loseMsg;
+    setTimeout(() => overlay.classList.add('show'), 900);
+  }
+
+  // ---------- launch phase (full mission) ----------
+  let mode = 'landing';           // 'landing' | 'full'
+  const ALT_TOTAL = 2400;         // px of climb from pad to space
+  const launch = {
+    alt: 0, p: 0, stage: 0, outTime: 0, fuelPct: 100,
+    seps: [], sepIdx: 0, windowOpen: false,
+    debris: [], clouds: [],
+    cx: W / 2, halfW: 120, turb: 0, climbRate: 140,
+  };
+  const banner = { text: '', t: 0 };
+  function showBanner(text, dur) { banner.text = text; banner.t = dur || 1.6; }
+
+  function setupLaunch() {
+    launch.alt = 0; launch.p = 0; launch.stage = 0;
+    launch.outTime = 0; launch.fuelPct = 100;
+    launch.debris = []; launch.clouds = [];
+    launch.sepIdx = 0; launch.windowOpen = false;
+    launch.cdSecs = -1; launch.cdLast = -1;
+    launch.cx = W / 2;
+    launch.halfW = (themeName === 'kid' ? 155 : 130) - difficulty * 11;
+    launch.turb = (14 + (difficulty - 1) * 10) * (themeName === 'artemis' ? 1.25 : 1);
+    launch.climbRate = themeName === 'kid' ? 150 : 130;
+    launch.seps = themeName === 'kid'
+      ? [{ p: 0.5, label: 'BOOSTER SEP!' }]
+      : [{ p: 0.35, label: 'BOOSTER SEP!' }, { p: 0.7, label: 'CORE SEP!' }];
+    rocket.x = launch.cx;
+    rocket.y = groundY(launch.cx) - rocket.h / 2 - 10;
+    rocket.vx = 0; rocket.vy = 0;
+    rocket.thrustMain = false;
+    state = 'launchReady';
+  }
+
+  function sepWindowHalf() {
+    // kid gets a roomier window; both tighten with difficulty
+    return themeName === 'kid' ? 0.1 - difficulty * 0.008 : 0.06 - difficulty * 0.005;
+  }
+
+  function doSeparation(quality) {
+    const ev = launch.seps[launch.sepIdx];
+    launch.stage++;
+    launch.sepIdx++;
+    launch.windowOpen = false;
+    if (quality >= 0.6) launch.fuelPct = Math.min(100, launch.fuelPct + 2);
+    else if (quality >= 0) launch.fuelPct = Math.max(60, launch.fuelPct - 5);
+    else launch.fuelPct = Math.max(60, launch.fuelPct - 10); // missed the window
+    if (ev.label === 'BOOSTER SEP!') {
+      [-1, 1].forEach(s => launch.debris.push({
+        x: rocket.x + s * 20, y: rocket.y, vx: s * 70, vy: 30, rot: 0, vr: s * 2.5, kind: 'booster',
+      }));
+    } else {
+      launch.debris.push({ x: rocket.x, y: rocket.y + 10, vx: 14, vy: 45, rot: 0, vr: 1.4, kind: 'core' });
+    }
+    for (let i = 0; i < 10; i++) {
+      puffs.push({
+        x: rocket.x + (Math.random() - 0.5) * 40,
+        y: rocket.y + (Math.random() - 0.5) * 30,
+        r: 5 + Math.random() * 6, life: 0.7, color: '#fff',
+      });
+    }
+    playClunk();
+    showBanner(ev.label);
+  }
+
+  function trySep() {
+    if (!launch.windowOpen) return;
+    const ev = launch.seps[launch.sepIdx];
+    doSeparation(1 - Math.abs(launch.p - ev.p) / sepWindowHalf());
+  }
+
+  function abortLaunch(reason) {
+    state = 'aborted';
+    launch.windowOpen = false;
+    setThrustSound(false);
+    setSideSound(false);
+    playBoing();
+    overlayTitle.textContent = reason === 'sep' ? T().sepFailTitle : T().abortTitle;
+    overlayStars.textContent = '';
+    overlayMsg.textContent = reason === 'sep' ? T().sepFailMsg : T().abortMsg;
+  }
+
+  function startLandingPhase() {
+    rocket.fuel = Math.round(D().fuel * launch.fuelPct / 100);
+    rocket.x = launch.cx;
+    rocket.y = 80;
+    rocket.vx = pad.x + D().padW / 2 > W / 2 ? 20 : -20;
+    rocket.vy = 10;
+    state = 'flying';
+    setThrustSound(false);
+    showBanner(themeName === 'kid' ? 'LAND ON THE PAD!' : 'LANDING PHASE');
+  }
+
+  function updateAscent(dt) {
+    launch.alt += launch.climbRate * dt;
+    launch.p = launch.alt / ALT_TOTAL;
+    rocket.thrustMain = true;
+
+    // turbulence pushes, arrows steer
+    windNow = launch.turb * (0.6 * Math.sin(elapsed * 0.9 + gustPhase) + 0.4 * Math.sin(elapsed * 2.7 + gustPhase * 2));
+    let ax = windNow;
+    if (keys['ArrowLeft'])  ax -= T().sideThrust;
+    if (keys['ArrowRight']) ax += T().sideThrust;
+    rocket.vx += ax * dt;
+    rocket.vx *= Math.max(0, 1 - 1.1 * dt);
+    rocket.x += rocket.vx * dt;
+    if (rocket.x < 30) { rocket.x = 30; rocket.vx = 0; }
+    if (rocket.x > W - 30) { rocket.x = W - 30; rocket.vx = 0; }
+
+    // rise on screen first, then the world scrolls past
+    rocket.y = Math.max(170, groundY(launch.cx) - rocket.h / 2 - 10 - launch.alt);
+
+    // guidance corridor discipline
+    if (Math.abs(rocket.x - launch.cx) > launch.halfW) {
+      launch.outTime += dt;
+      launch.fuelPct = Math.max(60, launch.fuelPct - 9 * dt);
+      if (launch.outTime > (themeName === 'kid' ? 3 : 2.2)) { abortLaunch(); return; }
+    }
+
+    // stage separation: the player MUST press inside the window or the mission fails
+    launch.cdSecs = -1;
+    if (launch.sepIdx < launch.seps.length) {
+      const ev = launch.seps[launch.sepIdx];
+      const half = sepWindowHalf();
+      if (!launch.windowOpen) {
+        // countdown warning before the window opens
+        const secs = (ev.p - half - launch.p) * ALT_TOTAL / launch.climbRate;
+        if (secs > 0 && secs <= 3) {
+          launch.cdSecs = secs;
+          const whole = Math.ceil(secs);
+          if (whole !== launch.cdLast) { launch.cdLast = whole; playTick(); }
+        }
+        if (launch.p >= ev.p - half) {
+          launch.windowOpen = true;
+          playAlert();
+        }
+      }
+      if (launch.windowOpen && launch.p > ev.p + half) { abortLaunch('sep'); return; }
+    }
+
+    // exhaust, clouds, tumbling debris
+    if (Math.random() < 0.6) {
+      puffs.push({
+        x: rocket.x + (Math.random() - 0.5) * 16,
+        y: rocketBottom() + 8,
+        r: 5 + Math.random() * 6, life: 0.6, color: '#fff',
+      });
+    }
+    const scrolling = rocket.y <= 171;
+    if (scrolling && launch.p > 0.06 && launch.p < 0.35 && Math.random() < 0.05) {
+      launch.clouds.push({ x: Math.random() * W, y: -60, w: 60 + Math.random() * 70 });
+    }
+    launch.clouds.forEach(c => { c.y += launch.climbRate * 0.85 * dt; });
+    launch.clouds = launch.clouds.filter(c => c.y < H + 80);
+    launch.debris.forEach(d => {
+      d.x += d.vx * dt;
+      d.y += (d.vy + (scrolling ? launch.climbRate * 0.9 : 0)) * dt;
+      d.vy += 30 * dt;
+      d.rot += d.vr * dt;
+    });
+    launch.debris = launch.debris.filter(d => d.y < H + 120);
+
+    setThrustSound(true);
+    setSideSound(!!(keys['ArrowLeft'] || keys['ArrowRight']));
+
+    if (launch.p >= 1) startLandingPhase();
+  }
+
+  function primaryPress(key) {
+    if (!['ArrowUp', 'ArrowLeft', 'ArrowRight'].includes(key)) return;
+    if (state === 'ready') {
+      state = 'flying';
+    } else if (state === 'launchReady' && key === 'ArrowUp') {
+      state = 'ascent';
+      showBanner(themeName === 'kid' ? 'BLAST OFF!' : 'LIFTOFF!');
+    } else if (state === 'ascent' && key === 'ArrowUp') {
+      trySep();
+    }
+  }
+
+  // ---------- update ----------
+  function update(dt) {
+    elapsed += dt;
+    if (banner.t > 0) banner.t -= dt;
+
+    if (state === 'ready') {
+      // hover in place until the first key press
+      rocket.y = 90 + Math.sin(elapsed * 2.2) * 6;
+      rocket.face = 'happy';
+    }
+
+    if (state === 'launchReady' && Math.random() < 0.08) {
+      // idle steam at the base of the stack
+      puffs.push({
+        x: rocket.x + (Math.random() - 0.5) * 34,
+        y: rocketBottom() + 4,
+        r: 4 + Math.random() * 4, life: 1, color: '#fff',
+      });
+    }
+
+    if (state === 'ascent') updateAscent(dt);
+
+    if (state === 'aborted') {
+      // parachute drift back down
+      rocket.y = Math.min(rocket.y + 55 * dt, H - 140);
+      rocket.x += Math.sin(elapsed * 2) * 22 * dt;
+      if (rocket.y >= H - 141 && !overlay.classList.contains('show')) overlay.classList.add('show');
+    }
+
+    if (state === 'flying') {
+      rocket.thrustMain = !!keys['ArrowUp'] && rocket.fuel > 0;
+      const sideOn = (keys['ArrowLeft'] || keys['ArrowRight']) && rocket.fuel > 0;
+
+      // gusting wind at higher difficulty
+      windNow = D().wind
+        ? D().wind * (0.6 * Math.sin(elapsed * 0.6 + gustPhase) + 0.4 * Math.sin(elapsed * 1.7 + gustPhase * 2))
+        : 0;
+
+      let ax = windNow, ay = gravity();
+      if (rocket.thrustMain) { ay -= T().mainThrust; rocket.fuel -= T().mainBurn * dt; }
+      if (keys['ArrowLeft'] && rocket.fuel > 0)  { ax -= T().sideThrust; rocket.fuel -= T().sideBurn * dt; }
+      if (keys['ArrowRight'] && rocket.fuel > 0) { ax += T().sideThrust; rocket.fuel -= T().sideBurn * dt; }
+      rocket.fuel = Math.max(0, rocket.fuel);
+      setThrustSound(rocket.thrustMain);
+      setSideSound(sideOn);
+
+      rocket.vx += ax * dt;
+      rocket.vy += ay * dt;
+      rocket.x += rocket.vx * dt;
+      rocket.y += rocket.vy * dt;
+
+      // gentle walls
+      if (rocket.x < 30) { rocket.x = 30; rocket.vx = Math.abs(rocket.vx) * 0.4; }
+      if (rocket.x > W - 30) { rocket.x = W - 30; rocket.vx = -Math.abs(rocket.vx) * 0.4; }
+      if (rocket.y < 40) { rocket.y = 40; rocket.vy = Math.max(rocket.vy, 0); }
+
+      // exhaust puffs
+      if (rocket.thrustMain && Math.random() < 0.5) {
+        puffs.push({
+          x: rocket.x + (Math.random() - 0.5) * 14,
+          y: rocketBottom() + 6,
+          r: 4 + Math.random() * 5,
+          life: 0.6,
+          color: '#fff',
+        });
+      }
+
+      // face reflects danger
+      const speed = Math.max(Math.abs(rocket.vy) / limVy(), Math.abs(rocket.vx) / limVx());
+      rocket.face = speed > 1.15 ? 'scared' : speed > 0.75 ? 'worried' : 'happy';
+
+      // --- collisions ---
+      // the platform slab spans padTop..pad.y (14px thick); its drawn top is the landing surface
+      const bottom = rocketBottom();
+      const padTop = pad.y - 14;
+      const onPadX = rocket.x > pad.x + 8 && rocket.x < pad.x + D().padW - 8;
+      const overlapsPadX = rocket.x + 16 > pad.x && rocket.x - 16 < pad.x + D().padW;
+      if (onPadX && bottom >= padTop && rocket.vy >= 0 && bottom < padTop + 22) {
+        landVx = rocket.vx; landVy = rocket.vy;
+        if (Math.abs(rocket.vy) <= limVy() && Math.abs(rocket.vx) <= limVx()) land();
+        else crash();
+      } else if (overlapsPadX && bottom >= padTop && rocket.y - 45 <= pad.y) {
+        crash(); // flew into the platform from the side or below
+      } else if (bottom >= groundY(rocket.x)) {
+        crash();
+      }
+    }
+
+    if (state === 'crashed') {
+      // bounce with gravity
+      rocket.vy += gravity() * 4 * dt;
+      rocket.y += rocket.vy * dt;
+      const floor = groundY(rocket.x) - rocket.h / 2 - 10;
+      if (rocket.y > floor) { rocket.y = floor; rocket.vy = -Math.abs(rocket.vy) * 0.45; }
+      dizzyStars.forEach(s => s.angle += dt * 5);
+      // smoke plume in artemis mode
+      if (themeName === 'artemis' && Math.random() < 0.25) {
+        puffs.push({
+          x: rocket.x + (Math.random() - 0.5) * 30,
+          y: rocket.y - 20,
+          r: 6 + Math.random() * 8,
+          life: 1.2,
+          color: '#9a9aa2',
+        });
+      }
+    }
+
+    // particles
+    confetti.forEach(c => {
+      c.vy += 200 * dt;
+      c.x += c.vx * dt;
+      c.y += c.vy * dt;
+      c.spin += c.vspin * dt;
+    });
+    confetti = confetti.filter(c => c.y < H + 20);
+    puffs.forEach(p => { p.life -= dt; p.y -= (p.color === '#9a9aa2' ? 25 : -40) * dt; p.r += 12 * dt; });
+    puffs = puffs.filter(p => p.life > 0);
+    stars.forEach(s => s.tw += dt * s.speed);
+  }
+
+  // ---------- drawing: sky ----------
+  function drawSky() {
+    const g = ctx.createLinearGradient(0, 0, 0, H);
+    if (themeName === 'kid') {
+      g.addColorStop(0, '#2b1d5c');
+      g.addColorStop(0.7, '#6b4fc7');
+      g.addColorStop(1, '#8f6fe0');
+    } else {
+      g.addColorStop(0, '#03040a');
+      g.addColorStop(1, '#0d1220');
+    }
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, H);
+
+    // twinkly stars
+    stars.forEach(s => {
+      ctx.globalAlpha = 0.4 + 0.6 * Math.abs(Math.sin(s.tw));
+      ctx.fillStyle = themeName === 'kid' ? '#fff8d6' : '#e8eef8';
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, themeName === 'kid' ? s.r : s.r * 0.7, 0, Math.PI * 2);
+      ctx.fill();
+    });
+    ctx.globalAlpha = 1;
+
+    if (themeName === 'kid') {
+      // smiling crescent moon
+      ctx.save();
+      ctx.translate(W - 110, 84);
+      ctx.fillStyle = '#fff3b0';
+      ctx.beginPath();
+      ctx.arc(0, 0, 38, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#4b3a9e';
+      ctx.beginPath();
+      ctx.arc(-16, -8, 34, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#5b4a1e';
+      ctx.beginPath(); ctx.arc(14, -6, 3, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#5b4a1e';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.arc(14, 4, 8, 0.2, Math.PI - 0.6); ctx.stroke();
+      ctx.restore();
+
+      // drifting cartoon planet
+      const px = ((elapsed * 8) % (W + 200)) - 100;
+      ctx.save();
+      ctx.translate(px, 60);
+      ctx.fillStyle = '#ff9ff3';
+      ctx.beginPath(); ctx.arc(0, 0, 20, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#f368e0';
+      ctx.lineWidth = 5;
+      ctx.beginPath(); ctx.ellipse(0, 2, 32, 8, -0.3, 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+    } else {
+      // Earth, seen from the Moon (kept clear of the rocket spawn points)
+      ctx.save();
+      ctx.translate(W / 2 + 40, 85);
+      const glow = ctx.createRadialGradient(0, 0, 30, 0, 0, 56);
+      glow.addColorStop(0, 'rgba(90,150,255,.35)');
+      glow.addColorStop(1, 'rgba(90,150,255,0)');
+      ctx.fillStyle = glow;
+      ctx.beginPath(); ctx.arc(0, 0, 56, 0, Math.PI * 2); ctx.fill();
+
+      ctx.fillStyle = '#2b6cd4';
+      ctx.beginPath(); ctx.arc(0, 0, 34, 0, Math.PI * 2); ctx.fill();
+      // continents
+      ctx.fillStyle = '#3f9e4d';
+      ctx.beginPath(); ctx.ellipse(-10, -8, 12, 8, 0.5, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(12, 10, 9, 6, -0.4, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(2, 20, 7, 4, 0.2, 0, Math.PI * 2); ctx.fill();
+      // clouds
+      ctx.fillStyle = 'rgba(255,255,255,.7)';
+      ctx.beginPath(); ctx.ellipse(-6, 6, 14, 3.5, 0.3, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(10, -14, 10, 3, -0.2, 0, Math.PI * 2); ctx.fill();
+      // night-side shadow
+      ctx.fillStyle = 'rgba(0,0,10,.35)';
+      ctx.beginPath(); ctx.arc(10, 0, 34, -Math.PI / 2, Math.PI / 2); ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  // ---------- drawing: ground ----------
+  function drawGround() {
+    const fill   = themeName === 'kid' ? '#6bcB77' : '#8d8d95';
+    const stroke = themeName === 'kid' ? '#4a9e56' : '#6c6c74';
+    const spot   = themeName === 'kid' ? '#57b063' : '#75757d';
+
+    ctx.beginPath();
+    ctx.moveTo(0, H);
+    for (let x = 0; x <= W; x += 8) ctx.lineTo(x, groundY(x));
+    ctx.lineTo(W, H);
+    ctx.closePath();
+    ctx.fillStyle = fill;
+    ctx.fill();
+    ctx.lineWidth = 5;
+    ctx.strokeStyle = stroke;
+    ctx.beginPath();
+    for (let x = 0; x <= W; x += 8) {
+      x === 0 ? ctx.moveTo(x, groundY(x)) : ctx.lineTo(x, groundY(x));
+    }
+    ctx.stroke();
+
+    // spots (grass patches / craters)
+    ctx.fillStyle = spot;
+    for (let i = 0; i < 6; i++) {
+      const cx = (i * 167 + 60) % W;
+      ctx.beginPath();
+      ctx.ellipse(cx, groundY(cx) + 26, 14, 6, 0, 0, Math.PI * 2);
+      ctx.fill();
+      if (themeName === 'artemis') {
+        ctx.strokeStyle = '#63636b';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.fillStyle = spot;
+      }
+    }
+  }
+
+  // ---------- drawing: pad ----------
+  function drawPad() {
+    const { x, y } = pad;
+    const blink = Math.sin(elapsed * 6) > 0;
+    // while flying, the pad lights show whether the current speed would survive touchdown
+    const safe = state === 'flying'
+      ? Math.abs(rocket.vy) <= limVy() && Math.abs(rocket.vx) <= limVx()
+      : null;
+    if (safe !== null) {
+      ctx.fillStyle = safe ? 'rgba(107,203,119,.28)' : 'rgba(255,107,107,.28)';
+      ctx.beginPath(); ctx.arc(x + 5, y - 18, 13, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(x + D().padW - 5, y - 18, 13, 0, Math.PI * 2); ctx.fill();
+    }
+
+    if (themeName === 'kid') {
+      // posts
+      ctx.fillStyle = '#9c6b30';
+      ctx.fillRect(x + 14, y, 12, groundY(x + 20) - y + 6);
+      ctx.fillRect(x + D().padW - 26, y, 12, groundY(x + D().padW - 20) - y + 6);
+
+      // candy-striped platform
+      const stripes = 7, sw = D().padW / stripes;
+      for (let i = 0; i < stripes; i++) {
+        ctx.fillStyle = i % 2 ? '#fff' : '#ff6b6b';
+        ctx.fillRect(x + i * sw, y - 14, sw, 14);
+      }
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = '#d64545';
+      ctx.strokeRect(x, y - 14, D().padW, 14);
+
+      // blinking edge lights (green = safe to touch down, red = too fast)
+      const onC  = safe === null ? '#ffd93d' : safe ? '#6bcB77' : '#ff6b6b';
+      const offC = safe === null ? '#8a7a20' : safe ? '#2e6b38' : '#7a2e2e';
+      ctx.fillStyle = blink ? onC : offC;
+      ctx.beginPath(); ctx.arc(x + 5, y - 18, 5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = blink ? offC : onC;
+      ctx.beginPath(); ctx.arc(x + D().padW - 5, y - 18, 5, 0, Math.PI * 2); ctx.fill();
+
+      // waving flag
+      const fx = x + D().padW - 8, fy = y - 14;
+      ctx.strokeStyle = '#5b4a1e';
+      ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(fx, fy); ctx.lineTo(fx, fy - 38); ctx.stroke();
+      const wave = Math.sin(elapsed * 5) * 4;
+      ctx.fillStyle = '#4d96ff';
+      ctx.beginPath();
+      ctx.moveTo(fx, fy - 38);
+      ctx.quadraticCurveTo(fx + 14, fy - 42 + wave, fx + 26, fy - 34 + wave);
+      ctx.quadraticCurveTo(fx + 14, fy - 30 + wave, fx, fy - 24);
+      ctx.closePath();
+      ctx.fill();
+    } else {
+      // steel posts
+      ctx.fillStyle = '#4a4e58';
+      ctx.fillRect(x + 14, y, 12, groundY(x + 20) - y + 6);
+      ctx.fillRect(x + D().padW - 26, y, 12, groundY(x + D().padW - 20) - y + 6);
+
+      // platform with hazard chevrons
+      ctx.fillStyle = '#31343c';
+      ctx.fillRect(x, y - 14, D().padW, 14);
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(x + 3, y - 11, D().padW - 6, 8);
+      ctx.clip();
+      ctx.fillStyle = '#ffd93d';
+      for (let i = -1; i < D().padW / 14 + 1; i++) {
+        ctx.beginPath();
+        ctx.moveTo(x + i * 14, y - 3);
+        ctx.lineTo(x + i * 14 + 7, y - 11);
+        ctx.lineTo(x + i * 14 + 14, y - 11);
+        ctx.lineTo(x + i * 14 + 7, y - 3);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.restore();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = '#565b66';
+      ctx.strokeRect(x, y - 14, D().padW, 14);
+
+      // beacons (green = safe to touch down, red = too fast)
+      ctx.fillStyle = safe === true
+        ? (blink ? '#30d158' : '#0f4020')
+        : (blink ? '#ff3b30' : '#5c1512');
+      ctx.beginPath(); ctx.arc(x + 5, y - 18, 4, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(x + D().padW - 5, y - 18, 4, 0, Math.PI * 2); ctx.fill();
+
+      // US flag
+      const fx = x + D().padW - 8, fy = y - 14;
+      ctx.strokeStyle = '#9aa0ab';
+      ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(fx, fy); ctx.lineTo(fx, fy - 38); ctx.stroke();
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(fx, fy - 38, 26, 15);
+      ctx.fillStyle = '#b22234';
+      for (let i = 0; i < 4; i++) ctx.fillRect(fx, fy - 38 + i * 4, 26, 2);
+      ctx.fillStyle = '#3c3b6e';
+      ctx.fillRect(fx, fy - 38, 11, 8);
+    }
+  }
+
+  // ---------- drawing: rockets ----------
+  function drawKidRocket() {
+    // strap-on mini boosters during a full-mission launch
+    const inLaunch = state === 'launchReady' || state === 'ascent' || state === 'aborted';
+    if (mode === 'full' && inLaunch && launch.stage === 0) {
+      [-27, 27].forEach(bx => {
+        ctx.fillStyle = '#f8f4ec';
+        ctx.strokeStyle = '#c9c2b4';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.roundRect(bx - 5, -6, 10, 40, 4); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#ff6b6b';
+        ctx.beginPath();
+        ctx.moveTo(bx - 5, -4); ctx.quadraticCurveTo(bx, -18, bx + 5, -4);
+        ctx.closePath(); ctx.fill();
+        if (state === 'ascent') {
+          ctx.fillStyle = '#ffd93d';
+          ctx.beginPath();
+          ctx.moveTo(bx - 3, 34); ctx.quadraticCurveTo(bx, 48 + Math.random() * 4, bx + 3, 34);
+          ctx.closePath(); ctx.fill();
+        }
+      });
+    }
+    // flame
+    if (rocket.thrustMain && (state === 'flying' || state === 'ascent')) {
+      const fl = 26 + Math.sin(elapsed * 40) * 7;
+      const grad = ctx.createLinearGradient(0, 42, 0, 42 + fl);
+      grad.addColorStop(0, '#ffd93d');
+      grad.addColorStop(1, '#ff6b35');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.moveTo(-11, 40);
+      ctx.quadraticCurveTo(0, 48 + fl, 11, 40);
+      ctx.closePath();
+      ctx.fill();
+    }
+    // side puffs
+    ctx.fillStyle = 'rgba(255,255,255,.85)';
+    if (keys['ArrowRight'] && state === 'flying' && rocket.fuel > 0) {
+      ctx.beginPath(); ctx.arc(-26, 8, 6 + Math.random() * 3, 0, Math.PI * 2); ctx.fill();
+    }
+    if (keys['ArrowLeft'] && state === 'flying' && rocket.fuel > 0) {
+      ctx.beginPath(); ctx.arc(26, 8, 6 + Math.random() * 3, 0, Math.PI * 2); ctx.fill();
+    }
+
+    // legs
+    ctx.strokeStyle = '#c9541e';
+    ctx.lineWidth = 6;
+    ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(-14, 30); ctx.lineTo(-22, 46); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(14, 30); ctx.lineTo(22, 46); ctx.stroke();
+
+    // fins
+    ctx.fillStyle = '#ff6b6b';
+    ctx.strokeStyle = '#d64545';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(-18, 12); ctx.quadraticCurveTo(-34, 26, -20, 38); ctx.lineTo(-16, 30);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(18, 12); ctx.quadraticCurveTo(34, 26, 20, 38); ctx.lineTo(16, 30);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+
+    // chubby body
+    ctx.fillStyle = '#f8f4ec';
+    ctx.strokeStyle = '#c9c2b4';
+    ctx.lineWidth = 3.5;
+    ctx.beginPath();
+    ctx.ellipse(0, 8, 21, 34, 0, 0, Math.PI * 2);
+    ctx.fill(); ctx.stroke();
+
+    // nose cone
+    ctx.fillStyle = '#ff6b6b';
+    ctx.strokeStyle = '#d64545';
+    ctx.beginPath();
+    ctx.moveTo(-17, -14);
+    ctx.quadraticCurveTo(0, -52, 17, -14);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+
+    // porthole + astronaut face
+    ctx.fillStyle = '#bfe8ff';
+    ctx.strokeStyle = '#4d96ff';
+    ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.arc(0, 2, 13, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+    ctx.strokeStyle = '#2c3a57';
+    ctx.fillStyle = '#2c3a57';
+    ctx.lineWidth = 2;
+    const f = rocket.face;
+    if (f === 'dizzy') {
+      ctx.lineWidth = 2.2;
+      [[-5, -2], [5, -2]].forEach(([ex, ey]) => {
+        ctx.beginPath();
+        ctx.moveTo(ex - 2.5, ey - 2.5); ctx.lineTo(ex + 2.5, ey + 2.5);
+        ctx.moveTo(ex + 2.5, ey - 2.5); ctx.lineTo(ex - 2.5, ey + 2.5);
+        ctx.stroke();
+      });
+      ctx.beginPath(); ctx.arc(0, 6, 3, 0, Math.PI * 2); ctx.stroke();
+    } else if (f === 'scared') {
+      ctx.beginPath(); ctx.arc(-5, -2, 3, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(5, -2, 3, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(0, 6, 3, 4, 0, 0, Math.PI * 2); ctx.stroke();
+    } else if (f === 'worried') {
+      ctx.beginPath(); ctx.arc(-5, -2, 2.2, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(5, -2, 2.2, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(-4, 7); ctx.lineTo(4, 7); ctx.stroke();
+    } else if (f === 'joy') {
+      ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.arc(-5, -1, 3, Math.PI, 0); ctx.stroke();
+      ctx.beginPath(); ctx.arc(5, -1, 3, Math.PI, 0); ctx.stroke();
+      ctx.beginPath(); ctx.arc(0, 4, 5, 0.15, Math.PI - 0.15); ctx.stroke();
+    } else {
+      ctx.beginPath(); ctx.arc(-5, -2, 2.2, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(5, -2, 2.2, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(0, 4, 4.5, 0.2, Math.PI - 0.2); ctx.stroke();
+    }
+  }
+
+  function drawSlsRocket(stage) {
+    if (stage >= 2) { drawArtemisLander(); return; }
+    // main engine plume: bright core + orange sheath
+    if (rocket.thrustMain && (state === 'flying' || state === 'ascent')) {
+      const fl = 34 + Math.sin(elapsed * 50) * 8;
+      let grad = ctx.createLinearGradient(0, 40, 0, 40 + fl);
+      grad.addColorStop(0, '#ffb84d');
+      grad.addColorStop(1, 'rgba(255,90,30,0)');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.moveTo(-12, 40);
+      ctx.quadraticCurveTo(0, 46 + fl, 12, 40);
+      ctx.closePath();
+      ctx.fill();
+      grad = ctx.createLinearGradient(0, 40, 0, 40 + fl * 0.6);
+      grad.addColorStop(0, '#fff6d8');
+      grad.addColorStop(1, 'rgba(255,220,120,0)');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.moveTo(-6, 40);
+      ctx.quadraticCurveTo(0, 44 + fl * 0.6, 6, 40);
+      ctx.closePath();
+      ctx.fill();
+      // booster flames
+      if (!stage) {
+        ctx.fillStyle = '#ffc966';
+        [-18, 18].forEach(bx => {
+          ctx.beginPath();
+          ctx.moveTo(bx - 4, 36);
+          ctx.quadraticCurveTo(bx, 52 + Math.random() * 6, bx + 4, 36);
+          ctx.closePath();
+          ctx.fill();
+        });
+      }
+    }
+    // RCS side puffs
+    ctx.fillStyle = 'rgba(255,255,255,.8)';
+    if (keys['ArrowRight'] && state === 'flying' && rocket.fuel > 0) {
+      ctx.beginPath(); ctx.arc(-27, 0, 5 + Math.random() * 3, 0, Math.PI * 2); ctx.fill();
+    }
+    if (keys['ArrowLeft'] && state === 'flying' && rocket.fuel > 0) {
+      ctx.beginPath(); ctx.arc(27, 0, 5 + Math.random() * 3, 0, Math.PI * 2); ctx.fill();
+    }
+
+    // landing legs
+    ctx.strokeStyle = '#5a5f6a';
+    ctx.lineWidth = 5;
+    ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(-13, 30); ctx.lineTo(-22, 46); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(13, 30); ctx.lineTo(22, 46); ctx.stroke();
+
+    // solid rocket boosters (white, orange nose tips)
+    if (!stage) [-18, 18].forEach(bx => {
+      ctx.fillStyle = '#e9e9ee';
+      ctx.strokeStyle = '#b9bac2';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(bx - 5, -16, 10, 52, 4);
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#e8781e';
+      ctx.beginPath();
+      ctx.moveTo(bx - 5, -14);
+      ctx.quadraticCurveTo(bx, -30, bx + 5, -14);
+      ctx.closePath();
+      ctx.fill();
+    });
+
+    // orange core stage
+    ctx.fillStyle = '#e8781e';
+    ctx.strokeStyle = '#b85c12';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.roundRect(-13, -22, 26, 60, 5);
+    ctx.fill(); ctx.stroke();
+    // intertank lines
+    ctx.strokeStyle = '#c96a17';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(-13, -4); ctx.lineTo(13, -4); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-13, 14); ctx.lineTo(13, 14); ctx.stroke();
+    // small US flag on the core
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(-8, 0, 10, 6);
+    ctx.fillStyle = '#b22234';
+    ctx.fillRect(-8, 1.5, 10, 1.2);
+    ctx.fillRect(-8, 4, 10, 1.2);
+    ctx.fillStyle = '#3c3b6e';
+    ctx.fillRect(-8, 0, 4, 3);
+
+    // Orion capsule + launch abort tower
+    ctx.fillStyle = '#f4f4f6';
+    ctx.strokeStyle = '#c2c3cb';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(-13, -22);
+    ctx.lineTo(-6, -42);
+    ctx.lineTo(6, -42);
+    ctx.lineTo(13, -22);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = '#9aa0ab';
+    ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(0, -42); ctx.lineTo(0, -56); ctx.stroke();
+    ctx.fillStyle = '#d94f2b';
+    ctx.beginPath(); ctx.arc(0, -57, 3, 0, Math.PI * 2); ctx.fill();
+    // capsule window
+    ctx.fillStyle = '#8fc7ff';
+    ctx.beginPath(); ctx.arc(0, -30, 3.5, 0, Math.PI * 2); ctx.fill();
+  }
+
+  function drawArtemisLander() {
+    // engine glow
+    if (rocket.thrustMain && state === 'flying') {
+      const fl = 24 + Math.sin(elapsed * 50) * 6;
+      const grad = ctx.createLinearGradient(0, 32, 0, 32 + fl);
+      grad.addColorStop(0, '#fff6d8');
+      grad.addColorStop(1, 'rgba(255,150,60,0)');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.moveTo(-8, 32);
+      ctx.quadraticCurveTo(0, 38 + fl, 8, 32);
+      ctx.closePath();
+      ctx.fill();
+    }
+    // RCS side puffs
+    ctx.fillStyle = 'rgba(255,255,255,.8)';
+    if (keys['ArrowRight'] && state === 'flying' && rocket.fuel > 0) {
+      ctx.beginPath(); ctx.arc(-24, 0, 5 + Math.random() * 3, 0, Math.PI * 2); ctx.fill();
+    }
+    if (keys['ArrowLeft'] && state === 'flying' && rocket.fuel > 0) {
+      ctx.beginPath(); ctx.arc(24, 0, 5 + Math.random() * 3, 0, Math.PI * 2); ctx.fill();
+    }
+    // legs
+    ctx.strokeStyle = '#5a5f6a';
+    ctx.lineWidth = 5;
+    ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(-12, 24); ctx.lineTo(-21, 46); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(12, 24); ctx.lineTo(21, 46); ctx.stroke();
+    // descent module
+    ctx.fillStyle = '#c9cad2';
+    ctx.strokeStyle = '#9aa0ab';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.roundRect(-17, 8, 34, 24, 5); ctx.fill(); ctx.stroke();
+    // Orion capsule
+    ctx.fillStyle = '#f4f4f6';
+    ctx.strokeStyle = '#c2c3cb';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(-17, 8); ctx.lineTo(-7, -26); ctx.lineTo(7, -26); ctx.lineTo(17, 8);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    // window + flag
+    ctx.fillStyle = '#8fc7ff';
+    ctx.beginPath(); ctx.arc(0, -8, 5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(-7, 14, 10, 6);
+    ctx.fillStyle = '#b22234';
+    ctx.fillRect(-7, 15.5, 10, 1.2);
+    ctx.fillRect(-7, 18, 10, 1.2);
+    ctx.fillStyle = '#3c3b6e';
+    ctx.fillRect(-7, 14, 4, 3);
+  }
+
+  function currentSlsStage() {
+    if (mode !== 'full') return 0;
+    if (state === 'launchReady' || state === 'ascent' || state === 'aborted') return launch.stage;
+    return 2; // the landing phase of a full mission flies just the lander
+  }
+
+  function drawRocket() {
+    const { x, y } = rocket;
+    rocket.wobble += 0.06;
+    const tilt = state === 'flying' ? rocket.vx * 0.002 : 0;
+    const bob = state === 'landed' ? Math.sin(rocket.wobble) * 1.5 : 0;
+
+    ctx.save();
+    ctx.translate(x, y + bob);
+    ctx.rotate(tilt);
+    if (themeName === 'kid') drawKidRocket(); else drawSlsRocket(currentSlsStage());
+    ctx.restore();
+
+    // dizzy stars circling (kid crash)
+    if (state === 'crashed' && themeName === 'kid') {
+      dizzyStars.forEach(s => {
+        const sx = x + Math.cos(s.angle) * 34;
+        const sy = y - 44 + Math.sin(s.angle) * 10;
+        ctx.font = '18px sans-serif';
+        ctx.fillText('⭐', sx - 9, sy);
+      });
+    }
+  }
+
+  // ---------- drawing: particles / HUD ----------
+  function drawParticles() {
+    puffs.forEach(p => {
+      ctx.globalAlpha = Math.max(0, p.life / (p.color === '#9a9aa2' ? 1.2 : 0.6)) * 0.8;
+      ctx.fillStyle = p.color;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+    });
+    ctx.globalAlpha = 1;
+    confetti.forEach(c => {
+      ctx.save();
+      ctx.translate(c.x, c.y);
+      ctx.rotate(c.spin);
+      ctx.fillStyle = c.color;
+      ctx.fillRect(-c.size / 2, -c.size / 2, c.size, c.size * 0.6);
+      ctx.restore();
+    });
+  }
+
+  function drawHUD() {
+    // fuel bar
+    ctx.save();
+    ctx.translate(18, 18);
+    ctx.font = '22px sans-serif';
+    ctx.fillStyle = '#fff';
+    if (themeName === 'kid') {
+      ctx.fillText('⛽', 0, 22);
+    } else {
+      ctx.font = 'bold 13px Arial';
+      ctx.fillText('FUEL', 0, 18);
+    }
+    ctx.fillStyle = 'rgba(0,0,0,.35)';
+    roundRect(38, 4, 160, 20, 10);
+    ctx.fill();
+    const frac = rocket.fuel / D().fuel;
+    ctx.fillStyle = frac > 0.3 ? (themeName === 'kid' ? '#6bcB77' : '#3fa650') : '#ff6b6b';
+    if (frac > 0) { roundRect(41, 7, 154 * frac, 14, 7); ctx.fill(); }
+    ctx.strokeStyle = '#fff';
+    ctx.lineWidth = 2.5;
+    roundRect(38, 4, 160, 20, 10);
+    ctx.stroke();
+    ctx.restore();
+
+    const speed = Math.max(Math.abs(rocket.vy) / limVy(), Math.abs(rocket.vx) / limVx());
+    if (themeName === 'kid') {
+      // speed face: happy = safe, worried = careful, scared = too fast
+      const mood = state !== 'flying' ? '😊' : speed > 1.15 ? '😱' : speed > 0.75 ? '😬' : '😊';
+      ctx.font = '26px sans-serif';
+      ctx.fillText(mood, W - 92, 40);
+      ctx.font = 'bold 13px sans-serif';
+      ctx.fillStyle = '#fff';
+      ctx.fillText('SPEED', W - 60, 38);
+    } else {
+      // telemetry readout
+      const col = speed > 1 ? '#ff453a' : speed > 0.75 ? '#ffd60a' : '#30d158';
+      ctx.font = 'bold 15px "Courier New", monospace';
+      ctx.fillStyle = col;
+      ctx.textAlign = 'right';
+      ctx.fillText(`VS ${Math.abs(rocket.vy).toFixed(0).padStart(3)} ${rocket.vy > 0 ? '↓' : '↑'}`, W - 22, 30);
+      ctx.fillText(`HS ${Math.abs(rocket.vx).toFixed(0).padStart(3)} ${rocket.vx >= 0 ? '→' : '←'}`, W - 22, 50);
+      ctx.font = 'bold 11px Arial';
+      ctx.fillStyle = 'rgba(255,255,255,.6)';
+      ctx.fillText(`LIMIT VS ${limVy()} · HS ${limVx()}`, W - 22, 68);
+      ctx.textAlign = 'left';
+    }
+  }
+
+  function drawWind() {
+    const windCap = state === 'ascent' ? launch.turb : D().wind;
+    if (!windCap) return;
+    const cx = W / 2, cy = 26;
+    ctx.save();
+    ctx.font = 'bold 13px Arial';
+    ctx.textAlign = 'center';
+    ctx.fillStyle = 'rgba(255,255,255,.75)';
+    ctx.fillText(themeName === 'kid' ? '💨 WIND' : 'WIND', cx, cy - 8);
+    // arrow: direction and length follow the current gust
+    const len = (windNow / windCap) * 46;
+    ctx.strokeStyle = Math.abs(windNow) > windCap * 0.6 ? '#ffd60a' : 'rgba(255,255,255,.75)';
+    ctx.lineWidth = 3;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(cx - len, cy + 4);
+    ctx.lineTo(cx + len, cy + 4);
+    ctx.stroke();
+    if (Math.abs(len) > 4) {
+      const tip = cx + len, dir = Math.sign(len);
+      ctx.beginPath();
+      ctx.moveTo(tip - 7 * dir, cy - 1);
+      ctx.lineTo(tip, cy + 4);
+      ctx.lineTo(tip - 7 * dir, cy + 9);
+      ctx.stroke();
+    }
+    ctx.restore();
+    ctx.textAlign = 'left';
+  }
+
+  function roundRect(x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  function drawStartBubble() {
+    const w = 210, h = 44;
+    const above = state === 'launchReady'; // rocket sits on the pad, bubble goes above it
+    const bx = Math.min(Math.max(rocket.x, w / 2 + 12), W - w / 2 - 12);
+    const by = (above ? rocket.y - 150 : rocket.y + 72) + Math.sin(elapsed * 2.2) * 6;
+    ctx.save();
+    ctx.fillStyle = '#fff';
+    ctx.strokeStyle = themeName === 'kid' ? '#ffd93d' : '#d94f2b';
+    ctx.lineWidth = 4;
+    roundRect(bx - w / 2, by, w, h, 16);
+    ctx.fill(); ctx.stroke();
+    ctx.beginPath();
+    if (above) {
+      ctx.moveTo(rocket.x - 10, by + h - 2);
+      ctx.lineTo(rocket.x, by + h + 12);
+      ctx.lineTo(rocket.x + 10, by + h - 2);
+    } else {
+      ctx.moveTo(rocket.x - 10, by + 2);
+      ctx.lineTo(rocket.x, by - 12);
+      ctx.lineTo(rocket.x + 10, by + 2);
+    }
+    ctx.closePath();
+    ctx.fillStyle = '#fff';
+    ctx.fill();
+    ctx.fillStyle = '#4a2c00';
+    ctx.font = 'bold 17px "Comic Sans MS", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(isTouch ? T().startMsg.replace('Press ⬆️', 'Tap ▲') : T().startMsg, bx, by + h / 2 + 6);
+    ctx.restore();
+    ctx.textAlign = 'left';
+  }
+
+  function lerpHex(h1, h2, t) {
+    const p = (h) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+    const a = p(h1), b = p(h2);
+    return `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * t)).join(',')})`;
+  }
+
+  function drawLaunchScene() {
+    // sky shifts toward space as altitude climbs
+    const t = Math.min(1, launch.alt / (ALT_TOTAL * 0.6));
+    const g = ctx.createLinearGradient(0, 0, 0, H);
+    if (themeName === 'kid') {
+      g.addColorStop(0, lerpHex('#2b1d5c', '#07031c', t));
+      g.addColorStop(1, lerpHex('#8f6fe0', '#251a52', t));
+    } else {
+      g.addColorStop(0, lerpHex('#5a9fe8', '#03040a', t));
+      g.addColorStop(1, lerpHex('#b8d9f9', '#0d1220', t));
+    }
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, H);
+
+    // stars fade in near space
+    ctx.globalAlpha = t;
+    ctx.fillStyle = '#e8eef8';
+    stars.forEach(s => {
+      ctx.beginPath(); ctx.arc(s.x, s.y, s.r * 0.8, 0, Math.PI * 2); ctx.fill();
+    });
+    ctx.globalAlpha = 1;
+
+    // clouds streaming past
+    ctx.fillStyle = 'rgba(255,255,255,.85)';
+    launch.clouds.forEach(c => {
+      ctx.beginPath();
+      ctx.ellipse(c.x, c.y, c.w, c.w * 0.35, 0, 0, Math.PI * 2);
+      ctx.ellipse(c.x - c.w * 0.5, c.y + 8, c.w * 0.6, c.w * 0.25, 0, 0, Math.PI * 2);
+      ctx.ellipse(c.x + c.w * 0.5, c.y + 8, c.w * 0.6, c.w * 0.25, 0, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    // ground + launch tower scroll away below
+    const scroll = Math.max(0, launch.alt - (groundY(launch.cx) - rocket.h / 2 - 10 - 170));
+    if (scroll < H) {
+      ctx.save();
+      ctx.translate(0, scroll);
+      drawGround();
+      const tx = launch.cx + 52;
+      const ty = groundY(tx);
+      ctx.fillStyle = themeName === 'kid' ? '#c9541e' : '#4a4e58';
+      ctx.fillRect(tx, ty - 190, 14, 190);
+      ctx.strokeStyle = themeName === 'kid' ? '#9c3f12' : '#3a3d45';
+      ctx.lineWidth = 2.5;
+      for (let i = 1; i < 7; i++) {
+        ctx.beginPath();
+        ctx.moveTo(tx, ty - i * 27);
+        ctx.lineTo(tx + 14, ty - i * 27 + 13);
+        ctx.stroke();
+      }
+      ctx.fillStyle = themeName === 'kid' ? '#c9541e' : '#4a4e58';
+      ctx.fillRect(tx - 30, ty - 182, 32, 8);
+      ctx.restore();
+    }
+
+    // guidance corridor
+    if (state === 'ascent') {
+      const out = Math.abs(rocket.x - launch.cx) > launch.halfW;
+      ctx.strokeStyle = out ? 'rgba(255,69,58,.9)' : 'rgba(255,217,61,.45)';
+      ctx.lineWidth = out ? 4 : 2.5;
+      ctx.setLineDash([10, 12]);
+      [launch.cx - launch.halfW, launch.cx + launch.halfW].forEach(x => {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
+      });
+      ctx.setLineDash([]);
+    }
+
+    // separated stages tumbling away
+    launch.debris.forEach(d => {
+      ctx.save();
+      ctx.translate(d.x, d.y);
+      ctx.rotate(d.rot);
+      if (d.kind === 'booster') {
+        ctx.fillStyle = themeName === 'kid' ? '#f8f4ec' : '#e9e9ee';
+        ctx.strokeStyle = themeName === 'kid' ? '#c9c2b4' : '#b9bac2';
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.roundRect(-5, -26, 10, 52, 4); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = themeName === 'kid' ? '#ff6b6b' : '#e8781e';
+        ctx.beginPath();
+        ctx.moveTo(-5, -24); ctx.quadraticCurveTo(0, -40, 5, -24);
+        ctx.closePath(); ctx.fill();
+      } else {
+        ctx.fillStyle = '#e8781e';
+        ctx.strokeStyle = '#b85c12';
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.roundRect(-13, -30, 26, 60, 5); ctx.fill(); ctx.stroke();
+      }
+      ctx.restore();
+    });
+
+    drawParticles();
+    drawRocket();
+    if (state === 'aborted') drawParachute();
+    drawAscentHUD();
+    if (state === 'launchReady') drawStartBubble();
+  }
+
+  function drawParachute() {
+    const { x, y } = rocket;
+    ctx.fillStyle = themeName === 'kid' ? '#ff6b6b' : '#d94f2b';
+    ctx.beginPath();
+    ctx.arc(x, y - 92, 46, Math.PI, 0);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,.8)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(x - 44, y - 88); ctx.lineTo(x - 8, y - 40);
+    ctx.moveTo(x + 44, y - 88); ctx.lineTo(x + 8, y - 40);
+    ctx.moveTo(x, y - 92); ctx.lineTo(x, y - 40);
+    ctx.stroke();
+  }
+
+  function drawAscentHUD() {
+    // altitude ladder with separation markers
+    const bx = W - 34, by = 50, bh = H - 130;
+    ctx.fillStyle = 'rgba(0,0,0,.3)';
+    roundRect(bx, by, 12, bh, 6);
+    ctx.fill();
+    const fh = Math.min(1, launch.p) * bh;
+    if (fh > 4) {
+      ctx.fillStyle = themeName === 'kid' ? '#6bcB77' : '#30d158';
+      roundRect(bx + 2, by + bh - fh, 8, fh, 4);
+      ctx.fill();
+    }
+    ctx.fillStyle = '#ffd93d';
+    launch.seps.forEach(ev => {
+      ctx.fillRect(bx - 4, by + bh - ev.p * bh - 1.5, 20, 3);
+    });
+    ctx.font = 'bold 11px Arial';
+    ctx.fillStyle = 'rgba(255,255,255,.75)';
+    ctx.textAlign = 'center';
+    ctx.fillText('ALT', bx + 6, by - 8);
+    ctx.textAlign = 'left';
+
+    // landing fuel forecast
+    const pc = Math.round(launch.fuelPct);
+    ctx.font = 'bold 14px Arial';
+    ctx.fillStyle = pc > 85 ? '#6bcB77' : pc > 70 ? '#ffd60a' : '#ff6b6b';
+    ctx.fillText(`LANDING FUEL ${pc}%`, 18, 30);
+
+    drawWind();
+
+    // heads-up countdown before the separation window opens
+    if (launch.cdSecs > 0 && !launch.windowOpen) {
+      const n = Math.ceil(launch.cdSecs);
+      ctx.font = `bold 20px ${themeName === 'kid' ? '"Comic Sans MS", ' : ''}Arial`;
+      ctx.fillStyle = 'rgba(255,255,255,.85)';
+      ctx.textAlign = 'center';
+      ctx.fillText(themeName === 'kid' ? `GET READY TO PRESS ▲ … ${n}` : `SEP IN ${n}`, W / 2, 54);
+      ctx.textAlign = 'left';
+    }
+
+    // separation timing gauge — press ▲ inside the green zone or the mission fails
+    if (launch.windowOpen && launch.sepIdx < launch.seps.length) {
+      const ev = launch.seps[launch.sepIdx];
+      const half = sepWindowHalf();
+      const gx = W / 2 - 110, gy = 64;
+      const pulse = (22 + Math.sin(elapsed * 10) * 3).toFixed(0);
+      ctx.font = `bold ${pulse}px ${themeName === 'kid' ? '"Comic Sans MS", ' : ''}Arial`;
+      ctx.fillStyle = '#ffd93d';
+      ctx.textAlign = 'center';
+      ctx.fillText(themeName === 'kid' ? 'DROP THE BOOSTERS! PRESS ▲' : 'STAGE SEP — PRESS ▲', W / 2, gy - 10);
+      ctx.textAlign = 'left';
+      ctx.fillStyle = 'rgba(0,0,0,.4)';
+      roundRect(gx, gy, 220, 16, 8);
+      ctx.fill();
+      ctx.fillStyle = 'rgba(48,209,88,.7)';
+      roundRect(gx + 66, gy + 2, 88, 12, 6);
+      ctx.fill();
+      const rel = (launch.p - (ev.p - half)) / (2 * half);
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(gx + rel * 220 - 2, gy - 3, 4, 22);
+    }
+  }
+
+  function drawBanner() {
+    if (banner.t <= 0 || overlay.classList.contains('show')) return;
+    ctx.save();
+    ctx.globalAlpha = Math.min(1, banner.t / 0.4);
+    ctx.font = 'bold 44px "Comic Sans MS", Arial, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.lineWidth = 8;
+    ctx.strokeStyle = 'rgba(18,10,48,.85)';
+    ctx.strokeText(banner.text, W / 2, H / 2 - 60);
+    ctx.fillStyle = '#ffd93d';
+    ctx.fillText(banner.text, W / 2, H / 2 - 60);
+    ctx.restore();
+    ctx.textAlign = 'left';
+  }
+
+  function draw() {
+    if (state === 'launchReady' || state === 'ascent' || state === 'aborted') {
+      drawLaunchScene();
+    } else {
+      drawSky();
+      drawGround();
+      drawPad();
+      drawParticles();
+      drawRocket();
+      drawHUD();
+      drawWind();
+      if (state === 'ready') drawStartBubble();
+    }
+    drawBanner();
+  }
+
+  // ---------- main loop ----------
+  function frame(t) {
+    const dt = Math.min((t - tPrev) / 1000, 0.033);
+    tPrev = t;
+    update(dt);
+    draw();
+    requestAnimationFrame(frame);
+  }
+
+  const muteBtn = document.getElementById('muteBtn');
+  function applyMute() {
+    muteBtn.textContent = muted ? '🔇' : '🔊';
+    if (master) master.gain.value = muted ? 0 : 1;
+  }
+  muteBtn.addEventListener('click', () => {
+    initAudio();
+    muted = !muted;
+    try { localStorage.setItem('rocketRescueMuted', muted ? '1' : '0'); } catch (e) {}
+    applyMute();
+    muteBtn.blur();
+  });
+  applyMute();
+
+  refreshDiffBtns();
+  reset();
+  requestAnimationFrame((t) => { tPrev = t; requestAnimationFrame(frame); });
+
+  // debug/test hook
+  window.__game = { rocket, pad, keys, launch, get state() { return state; }, set state(s) { state = s; }, get padW() { return D().padW; }, get mode() { return mode; }, reset, setTheme, setDifficulty, setMode };
+})();
+</script>
+</body>
+</html>
