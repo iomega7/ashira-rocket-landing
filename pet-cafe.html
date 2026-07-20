@@ -1,0 +1,1214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Amika's Pet Café 🐾</title>
+<style>
+  :root {
+    --cream: #FFF6EC;
+    --blush: #FFE3EE;
+    --strawberry: #FF7EA8;
+    --strawberry-deep: #E85C8C;
+    --mint: #63C9A0;
+    --mint-deep: #3FA97E;
+    --butter: #FFD772;
+    --cocoa: #5C4033;
+    --cocoa-soft: #8A6A58;
+    --wood: #D9A05B;
+    --wood-deep: #C08A45;
+    --sky: #BFE3F5;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; }
+  body {
+    background-color: var(--cream);
+    background-image:
+      radial-gradient(rgba(255,126,168,.09) 3px, transparent 4px),
+      radial-gradient(rgba(255,126,168,.06) 3px, transparent 4px),
+      linear-gradient(#FFE9F2, var(--cream) 260px);
+    background-size: 54px 54px, 54px 54px, 100% 100%;
+    background-position: 0 0, 27px 27px, 0 0;
+    background-attachment: fixed;
+    color: var(--cocoa);
+    font-family: "Chalkboard SE", "Comic Sans MS", "Comic Neue", "Baloo 2", cursive, sans-serif;
+    display: flex;
+    justify-content: center;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  #app {
+    width: 100%;
+    max-width: 540px;
+    min-height: 100%;
+    display: flex;
+    flex-direction: column;
+    padding: 0 10px 14px;
+  }
+
+  /* ---- Café awning header ---- */
+  header { position: relative; padding-top: 8px; }
+  .awning {
+    filter: drop-shadow(0 4px 5px rgba(232,92,140,.20));
+    height: 34px;
+    border-radius: 0 0 4px 4px;
+    background: repeating-linear-gradient(90deg,
+      var(--strawberry) 0 36px, #fff 36px 72px);
+    position: relative;
+  }
+  .awning::after {
+    content: "";
+    position: absolute;
+    left: 0; right: 0; bottom: -14px;
+    height: 14px;
+    background:
+      radial-gradient(circle at 18px -4px, var(--strawberry) 17px, transparent 18px) 0 0 / 72px 14px repeat-x,
+      radial-gradient(circle at 18px -4px, #fff 17px, transparent 18px) 36px 0 / 72px 14px repeat-x;
+  }
+  h1 {
+    position: relative;
+    width: fit-content;
+    margin: 20px auto 2px;
+    padding: 7px 24px 8px;
+    text-align: center;
+    font-size: 24px;
+    color: #FFF8EE;
+    text-shadow: 2px 2px 0 rgba(122,79,32,.5);
+    letter-spacing: .5px;
+    background: linear-gradient(#EBBE7E, #D9A05B);
+    border: 3px solid #fff;
+    border-radius: 16px;
+    box-shadow: 0 5px 12px rgba(192,138,69,.35);
+    transform-origin: 50% -16px;
+    animation: sway 5s ease-in-out infinite alternate;
+  }
+  h1::before, h1::after {
+    content: "";
+    position: absolute;
+    top: -17px;
+    width: 4px;
+    height: 16px;
+    background: #C08A45;
+    border-radius: 2px;
+  }
+  h1::before { left: 22%; }
+  h1::after { right: 22%; }
+  @keyframes sway { from { transform: rotate(-1.2deg); } to { transform: rotate(1.2deg); } }
+  #hud {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 14px;
+    margin: 6px 0 10px;
+    font-size: 16px;
+  }
+  .hudChip {
+    background: #fff;
+    border: 2px solid var(--blush);
+    border-radius: 30px;
+    padding: 4px 14px;
+    font-variant-numeric: tabular-nums;
+    box-shadow: 0 2px 0 var(--blush);
+  }
+  .hudChip.gold { border-color: var(--butter); background: #FFFBF0; box-shadow: 0 2px 0 var(--butter); }
+  .flyCoin {
+    position: fixed;
+    z-index: 60;
+    font-size: 22px;
+    pointer-events: none;
+    transition: transform .6s cubic-bezier(.45,-.15,.85,.55), opacity .6s;
+  }
+  .burstBit {
+    position: fixed;
+    z-index: 55;
+    font-size: 18px;
+    pointer-events: none;
+    animation: burstFly .8s ease-out forwards;
+  }
+  @keyframes burstFly { to { transform: translate(var(--dx), var(--dy)) scale(.4); opacity: 0; } }
+  #muteBtn {
+    font-family: inherit;
+    font-size: 16px;
+    background: #fff;
+    border: 2px solid var(--blush);
+    border-radius: 50%;
+    width: 38px; height: 38px;
+    cursor: pointer;
+    box-shadow: 0 2px 0 var(--blush);
+  }
+  button:focus-visible { outline: 3px solid var(--strawberry-deep); outline-offset: 2px; }
+
+  section { display: none; flex-direction: column; flex: 1; }
+  section.show { display: flex; animation: screenIn .35s ease; }
+  @keyframes screenIn { from { opacity: 0; transform: translateY(12px); } }
+
+  /* ---- Start screen ---- */
+  #screen-start { align-items: center; gap: 16px; padding-top: 10px; text-align: center; }
+  .bigPets { font-size: 44px; letter-spacing: 6px; }
+  .startBlurb { font-size: 17px; line-height: 1.5; max-width: 34ch; }
+  .diffRow { display: flex; gap: 10px; }
+  .diffBtn {
+    font-family: inherit;
+    font-size: 15px;
+    background: #fff;
+    color: var(--cocoa);
+    border: 3px solid var(--blush);
+    border-radius: 18px;
+    padding: 10px 14px;
+    cursor: pointer;
+    line-height: 1.3;
+    min-width: 96px;
+  }
+  .diffBtn small { display: block; font-size: 12px; color: var(--cocoa-soft); }
+  .diffBtn.active {
+    border-color: var(--strawberry);
+    background: var(--blush);
+    box-shadow: 0 3px 0 var(--strawberry);
+  }
+  .bigBtn {
+    font-family: inherit;
+    font-size: 22px;
+    background: var(--mint);
+    color: #fff;
+    border: none;
+    border-radius: 40px;
+    padding: 14px 44px;
+    cursor: pointer;
+    box-shadow: 0 5px 0 var(--mint-deep);
+    text-shadow: 1px 1px 0 rgba(0,0,0,.15);
+  }
+  .bigBtn:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--mint-deep); }
+  .bigBtn.pink { background: var(--strawberry); box-shadow: 0 5px 0 var(--strawberry-deep); }
+  .bigBtn.pink:active { box-shadow: 0 2px 0 var(--strawberry-deep); }
+  .linkBtn {
+    font-family: inherit;
+    font-size: 16px;
+    background: none;
+    border: none;
+    color: var(--cocoa-soft);
+    text-decoration: underline;
+    cursor: pointer;
+    padding: 6px;
+  }
+  .linkBtn.danger { color: #C96A6A; font-size: 14px; }
+
+  /* ---- Play screen ---- */
+  #scene {
+    position: relative;
+    background: repeating-linear-gradient(90deg, #FFF6FA 0 30px, #FFEAF3 30px 60px);
+    border: 3px solid #fff;
+    border-radius: 22px;
+    height: 260px;
+    overflow: hidden;
+    box-shadow: 0 6px 16px rgba(232,92,140,.18);
+  }
+  #scene::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(ellipse at 50% -10%, rgba(255,215,114,.22), transparent 55%),
+      radial-gradient(ellipse at 50% 115%, rgba(255,126,168,.10), transparent 55%);
+  }
+  #rug {
+    position: absolute;
+    bottom: 5px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 200px;
+    height: 40px;
+    border-radius: 50%;
+    background: radial-gradient(ellipse at center, #FFDCE9 0 52%, #FFB7CF 52% 66%, #FFDCE9 66% 82%, #FFB7CF 82%);
+    opacity: .85;
+  }
+  .amb {
+    position: absolute;
+    font-size: 14px;
+    opacity: 0;
+    pointer-events: none;
+    animation: floatUp 6s linear infinite;
+  }
+  .amb.a1 { left: 12%; bottom: 30%; }
+  .amb.a2 { left: 85%; bottom: 40%; animation-delay: 2s; font-size: 12px; }
+  .amb.a3 { left: 55%; bottom: 25%; animation-delay: 4s; }
+  @keyframes floatUp {
+    0% { opacity: 0; transform: translateY(0); }
+    20% { opacity: .8; }
+    80% { opacity: .5; }
+    100% { opacity: 0; transform: translateY(-70px); }
+  }
+  #scene::before {
+    content: "";
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    height: 38%;
+    background: conic-gradient(#fff 90deg, #F9DCEA 90deg 180deg, #fff 180deg 270deg, #F9DCEA 270deg) 0 0 / 48px 48px;
+    border-top: 4px solid #fff;
+  }
+  #window {
+    position: absolute;
+    top: 16px; left: 20px;
+    width: 116px; height: 82px;
+    border: 5px solid #fff;
+    border-radius: 16px;
+    background: linear-gradient(#A8DFF7, #E3F6FF);
+    overflow: hidden;
+    box-shadow: 0 3px 8px rgba(92,64,51,.14);
+  }
+  #window .sun { position: absolute; top: 4px; right: 8px; font-size: 20px; }
+  #window .cloud { position: absolute; font-size: 18px; animation: drift 10s linear infinite; }
+  #window .c1 { top: 12px; }
+  #window .c2 { top: 40px; font-size: 13px; animation-delay: -5s; animation-duration: 13s; }
+  @keyframes drift { from { left: -34px; } to { left: 122px; } }
+  #shelf {
+    position: absolute;
+    top: 40px; right: 20px;
+    font-size: 19px;
+    letter-spacing: 4px;
+    background: #fff;
+    border-radius: 10px 10px 4px 4px;
+    padding: 5px 8px 3px 12px;
+    border-bottom: 6px solid var(--wood);
+    box-shadow: 0 4px 8px rgba(92,64,51,.14);
+  }
+  #dayProgress {
+    position: absolute;
+    top: 8px; left: 12px;
+    font-size: 14px;
+    background: rgba(255,255,255,.8);
+    border-radius: 20px;
+    padding: 3px 10px;
+  }
+  #streakTag {
+    position: absolute;
+    top: 8px; right: 12px;
+    font-size: 14px;
+    background: var(--butter);
+    border-radius: 20px;
+    padding: 3px 10px;
+    display: none;
+  }
+  /* decorations */
+  .decor { position: absolute; font-size: 28px; pointer-events: none; }
+  .decor.flowers { bottom: 6px; left: 10px; }
+  .decor.plant { bottom: 6px; right: 10px; font-size: 34px; }
+  .decor.bunting { top: 34px; left: 0; right: 0; text-align: center; letter-spacing: 18px; font-size: 20px; }
+  .decor.lights { top: 60px; left: 0; right: 0; text-align: center; letter-spacing: 34px; font-size: 16px; animation: twinkle 1.6s infinite alternate; }
+  .decor.castle { bottom: 40px; right: 16px; font-size: 40px; }
+  @keyframes twinkle { from { opacity: .45; } to { opacity: 1; } }
+
+  #customerZone {
+    position: absolute;
+    left: 0; right: 0; bottom: 12px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 14px;
+  }
+  #customer {
+    position: relative;
+    font-size: 74px;
+    line-height: 1;
+    transform: translateX(-340px);
+    transition: transform .5s cubic-bezier(.2,.9,.3,1.15);
+  }
+  #customer::after {
+    content: "";
+    position: absolute;
+    left: 50%; bottom: -9px;
+    width: 72px; height: 14px;
+    transform: translateX(-50%);
+    background: radial-gradient(closest-side, rgba(92,64,51,.22), transparent);
+    border-radius: 50%;
+  }
+  #customer.in { transform: translateX(0); }
+  #customer.out { transform: translateX(360px); transition: transform .5s ease-in; }
+  #custEmoji {
+    display: inline-block;
+    filter: drop-shadow(0 4px 3px rgba(92,64,51,.2));
+    animation: bob 2.6s ease-in-out infinite;
+  }
+  @keyframes bob { 50% { transform: translateY(-5px) rotate(-2deg); } }
+  #custEmoji.happyJump { animation: jump .5s ease 2; }
+  @keyframes jump { 50% { transform: translateY(-24px) scale(1.08); } }
+  #customer.rare #custEmoji {
+    filter: drop-shadow(0 0 12px #FFD772) drop-shadow(0 4px 3px rgba(92,64,51,.2));
+  }
+  #customer.rare::before {
+    content: "✨";
+    position: absolute;
+    top: -20px; right: -14px;
+    font-size: 22px;
+    animation: twinkle 1s infinite alternate;
+  }
+  #orderBubble.rare {
+    border-color: var(--butter);
+    box-shadow: 0 4px 16px rgba(255,215,114,.65);
+  }
+  #questBar {
+    margin-top: 10px;
+    background: #fff;
+    border: 2px solid var(--butter);
+    border-radius: 14px;
+    padding: 5px 12px;
+    font-size: 14px;
+    text-align: center;
+    box-shadow: 0 2px 0 var(--butter);
+  }
+  #questBar.done {
+    background: var(--mint);
+    border-color: var(--mint-deep);
+    color: #fff;
+    box-shadow: 0 2px 0 var(--mint-deep);
+  }
+
+  #orderBubble {
+    position: relative;
+    background: #fff;
+    border: 3px solid var(--blush);
+    border-radius: 20px;
+    padding: 10px 16px;
+    min-width: 96px;
+    text-align: center;
+    opacity: 0;
+    transform: scale(.75);
+    transform-origin: left bottom;
+    transition: opacity .25s, transform .3s cubic-bezier(.3,1.4,.5,1);
+    margin-bottom: 46px;
+    box-shadow: 0 4px 10px rgba(232,92,140,.15);
+  }
+  #orderBubble::after {
+    content: "";
+    position: absolute;
+    left: -14px; bottom: 16px;
+    border: 8px solid transparent;
+    border-right: 10px solid #fff;
+  }
+  #orderBubble.show { opacity: 1; transform: scale(1); }
+  #orderBubble.shake { animation: shake .4s; }
+  @keyframes shake { 25% { transform: scale(1) translateX(-7px);} 50% { transform: scale(1) translateX(7px);} 75% { transform: scale(1) translateX(-4px);} }
+  #orderItems { font-size: 30px; letter-spacing: 4px; }
+  #custName { font-size: 13px; color: var(--cocoa-soft); margin-top: 2px; }
+  #hearts { font-size: 16px; letter-spacing: 2px; margin-top: 4px; }
+  #hearts.low { animation: pulse .5s infinite alternate; }
+  @keyframes pulse { to { transform: scale(1.15); } }
+
+  #reaction {
+    position: absolute;
+    left: 50%; top: 40%;
+    transform: translate(-50%,-50%);
+    font-size: 40px;
+    opacity: 0;
+    pointer-events: none;
+  }
+  #reaction.pop { animation: reactPop 1s ease forwards; }
+  @keyframes reactPop {
+    0% { opacity: 0; transform: translate(-50%,-30%) scale(.4); }
+    30% { opacity: 1; transform: translate(-50%,-60%) scale(1.2); }
+    100% { opacity: 0; transform: translate(-50%,-110%) scale(1); }
+  }
+
+  /* ---- Counter ---- */
+  #counter {
+    margin-top: 12px;
+    background:
+      repeating-linear-gradient(0deg, rgba(255,255,255,.07) 0 2px, transparent 2px 26px),
+      linear-gradient(var(--wood), var(--wood-deep));
+    border-radius: 22px;
+    padding: 12px;
+    box-shadow: 0 4px 0 #a87438;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  #trayRow { display: flex; align-items: center; gap: 10px; }
+  #tray {
+    flex: 1;
+    background: linear-gradient(#FBEED4, #F0D8AE);
+    border-radius: 16px;
+    min-height: 54px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-size: 32px;
+    border: 2px solid #DDB679;
+    box-shadow: inset 0 2px 6px rgba(122,79,32,.18);
+  }
+  #tray .placeholder { font-size: 14px; color: var(--cocoa-soft); }
+  #clearBtn {
+    font-family: inherit;
+    font-size: 22px;
+    width: 54px; height: 54px;
+    border-radius: 16px;
+    border: none;
+    background: var(--cream);
+    cursor: pointer;
+    box-shadow: 0 3px 0 rgba(0,0,0,.15);
+  }
+  #serveBtn {
+    font-family: inherit;
+    font-size: 20px;
+    background: linear-gradient(#7ADBB2, #4FBE8F);
+    color: #fff;
+    border: none;
+    border-radius: 16px;
+    padding: 12px 0 14px;
+    height: 54px;
+    min-width: 120px;
+    cursor: pointer;
+    box-shadow: inset 0 2px 0 rgba(255,255,255,.45), 0 4px 0 var(--mint-deep);
+    text-shadow: 1px 1px 0 rgba(0,0,0,.15);
+  }
+  #serveBtn:active { transform: translateY(2px); box-shadow: inset 0 2px 0 rgba(255,255,255,.45), 0 2px 0 var(--mint-deep); }
+  #menu {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+  .menuBtn {
+    font-family: inherit;
+    background: linear-gradient(#FFFDF9, #FFF0DF);
+    border: 2px solid #F6E3CF;
+    border-radius: 16px;
+    padding: 8px 0 6px;
+    font-size: 30px;
+    line-height: 1.1;
+    cursor: pointer;
+    box-shadow: inset 0 2px 0 rgba(255,255,255,.9), 0 3px 0 #DFBC93;
+    transition: transform .12s, box-shadow .12s;
+  }
+  .menuBtn small { display: block; font-size: 11px; color: var(--cocoa-soft); }
+  .menuBtn:active { transform: translateY(2px) scale(.97); box-shadow: inset 0 2px 0 rgba(255,255,255,.9), 0 1px 0 #DFBC93; }
+  .keyHint { display: none; }
+  @media (hover: hover) {
+    .keyHint { display: block; font-size: 10px; color: var(--wood-deep); }
+    .menuBtn:hover { transform: translateY(-2px); box-shadow: 0 5px 0 #DFBC93; }
+  }
+
+  /* ---- Day end & shop ---- */
+  #screen-dayend, #screen-shop, #screen-album { align-items: center; gap: 14px; padding-top: 16px; text-align: center; }
+  #albumGrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+    gap: 10px;
+    width: 100%;
+  }
+  .albumCard {
+    background: #fff;
+    border: 2px solid var(--blush);
+    border-radius: 16px;
+    padding: 10px 6px 8px;
+    text-align: center;
+  }
+  .albumCard .face { font-size: 40px; line-height: 1.2; }
+  .albumCard .aname { font-size: 12px; margin-top: 2px; }
+  .albumCard .meta { font-size: 11px; color: var(--cocoa-soft); margin-top: 1px; }
+  .albumCard.locked .face { filter: grayscale(1); opacity: .5; }
+  .albumCard.locked .aname { color: var(--cocoa-soft); }
+  .albumCard.rareCard {
+    background: linear-gradient(#FFF8E3, #FFEFC2);
+    border-color: var(--butter);
+  }
+  .rareTag {
+    font-size: 10px;
+    background: var(--butter);
+    border-radius: 8px;
+    padding: 1px 7px;
+    display: inline-block;
+    margin-top: 3px;
+  }
+  .card {
+    background: #fff;
+    border: 3px solid var(--blush);
+    border-radius: 22px;
+    padding: 18px 24px;
+    box-shadow: 0 4px 0 var(--blush);
+    width: 100%;
+    max-width: 400px;
+  }
+  #dayStars { font-size: 42px; letter-spacing: 6px; min-height: 52px; animation: starPop .7s cubic-bezier(.3,1.6,.5,1); }
+  @keyframes starPop { from { transform: scale(0); } }
+  #dayStats { font-size: 17px; line-height: 1.7; }
+  .shopList { display: flex; flex-direction: column; gap: 10px; width: 100%; max-width: 400px; }
+  .shopRow {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: #fff;
+    border: 2px solid var(--blush);
+    border-radius: 18px;
+    padding: 8px 12px;
+  }
+  .shopRow .icon { font-size: 32px; }
+  .shopRow .info { flex: 1; text-align: left; font-size: 15px; }
+  .shopRow .info small { display: block; color: var(--cocoa-soft); font-size: 12px; }
+  .buyBtn {
+    font-family: inherit;
+    font-size: 15px;
+    background: var(--butter);
+    border: none;
+    border-radius: 20px;
+    padding: 8px 16px;
+    cursor: pointer;
+    box-shadow: 0 3px 0 #d9ae45;
+    font-variant-numeric: tabular-nums;
+    color: var(--cocoa);
+  }
+  .buyBtn:disabled { opacity: .45; cursor: default; box-shadow: none; }
+  .buyBtn.owned { background: var(--mint); color: #fff; box-shadow: none; cursor: default; }
+  .shopTabs { display: flex; gap: 10px; }
+  .tabBtn {
+    font-family: inherit;
+    font-size: 16px;
+    background: #fff;
+    border: 2px solid var(--blush);
+    border-radius: 20px;
+    padding: 6px 20px;
+    cursor: pointer;
+    color: var(--cocoa);
+  }
+  .tabBtn.active { background: var(--strawberry); border-color: var(--strawberry); color: #fff; }
+
+  .confettiBit {
+    position: fixed;
+    top: -30px;
+    font-size: 24px;
+    animation: fall 2.4s linear forwards;
+    pointer-events: none;
+    z-index: 50;
+  }
+  @keyframes fall {
+    to { transform: translateY(105vh) rotate(340deg); opacity: .7; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * { animation: none !important; transition: none !important; }
+    #customer { transform: none; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="awning"></div>
+    <h1>Amika's Pet Café 🐾</h1>
+    <div id="hud">
+      <span class="hudChip gold">🪙 <span id="coinCount">0</span></span>
+      <span class="hudChip">Day <span id="dayCount">1</span></span>
+      <button id="muteBtn" aria-label="Sound on or off">🔊</button>
+    </div>
+  </header>
+
+  <section id="screen-start" class="show">
+    <div class="bigPets">🐱🐰🦄🐻🦊</div>
+    <p class="startBlurb">Hungry animal friends are coming to your café!<br>
+    Look at their order, tap the treats, and press <b>Serve</b> before their hearts run out. 💕</p>
+    <div class="diffRow">
+      <button class="diffBtn" data-diff="0">⭐<small>Easy</small></button>
+      <button class="diffBtn" data-diff="1">⭐⭐<small>Medium</small></button>
+      <button class="diffBtn" data-diff="2">⭐⭐⭐<small>Hard</small></button>
+    </div>
+    <button id="playBtn" class="bigBtn">Open the Café!</button>
+    <div>
+      <button id="shopFromStart" class="linkBtn">🛍️ Sweet Shop</button>
+      <button id="albumFromStart" class="linkBtn">📖 Friend Album</button>
+    </div>
+    <button id="resetBtn" class="linkBtn danger">🔄 Reset Game</button>
+  </section>
+
+  <section id="screen-play">
+    <div id="scene">
+      <span id="dayProgress"></span>
+      <span id="streakTag">🔥 Streak!</span>
+      <div id="window"><span class="sun">☀️</span><span class="cloud c1">☁️</span><span class="cloud c2">☁️</span></div>
+      <div id="shelf">🍯🫙🧁</div>
+      <div id="rug"></div>
+      <span class="amb a1">✨</span>
+      <span class="amb a2">💕</span>
+      <span class="amb a3">✨</span>
+      <div id="decorLayer"></div>
+      <div id="customerZone">
+        <div id="customer"><span id="custEmoji">🐱</span></div>
+        <div id="orderBubble">
+          <div id="orderItems"></div>
+          <div id="custName"></div>
+          <div id="hearts"></div>
+        </div>
+      </div>
+      <div id="reaction"></div>
+    </div>
+    <div id="questBar"></div>
+    <div id="counter">
+      <div id="trayRow">
+        <div id="tray"><span class="placeholder">Tap treats to fill the tray!</span></div>
+        <button id="clearBtn" aria-label="Clear tray">🗑️</button>
+        <button id="serveBtn">Serve! 🛎️</button>
+      </div>
+      <div id="menu"></div>
+    </div>
+  </section>
+
+  <section id="screen-dayend">
+    <div class="card">
+      <h2 id="dayEndTitle">Day 1 complete!</h2>
+      <div id="dayStars"></div>
+      <div id="dayStats"></div>
+    </div>
+    <button id="nextDayBtn" class="bigBtn">Next Day ☀️</button>
+    <button id="shopFromEnd" class="bigBtn pink">🛍️ Sweet Shop</button>
+    <div>
+      <button id="albumFromEnd" class="linkBtn">📖 Friend Album</button>
+      <button id="homeBtn" class="linkBtn">🏠 Home</button>
+    </div>
+  </section>
+
+  <section id="screen-album">
+    <h2>📖 Friend Album</h2>
+    <div id="albumGrid"></div>
+    <button id="albumBackBtn" class="bigBtn">Done ✔️</button>
+  </section>
+
+  <section id="screen-shop">
+    <h2>🛍️ Sweet Shop</h2>
+    <div class="shopTabs">
+      <button class="tabBtn active" data-tab="menu">Treats</button>
+      <button class="tabBtn" data-tab="decor">Decorations</button>
+    </div>
+    <div id="shopList" class="shopList"></div>
+    <button id="shopBackBtn" class="bigBtn">Done ✔️</button>
+  </section>
+</div>
+
+<script>
+(() => {
+  "use strict";
+
+  const MENU_ITEMS = [
+    { id: "cupcake",  emoji: "🧁", name: "Cupcake",       cost: 0 },
+    { id: "cookie",   emoji: "🍪", name: "Cookie",        cost: 0 },
+    { id: "milk",     emoji: "🥛", name: "Milk",          cost: 0 },
+    { id: "donut",    emoji: "🍩", name: "Donut",         cost: 30 },
+    { id: "icecream", emoji: "🍦", name: "Ice Cream",     cost: 50 },
+    { id: "boba",     emoji: "🧋", name: "Bubble Tea",    cost: 80 },
+    { id: "cake",     emoji: "🍰", name: "Berry Cake",    cost: 120 },
+    { id: "rainbow",  emoji: "🍧", name: "Rainbow Ice",   cost: 200 },
+  ];
+  const DECOR_ITEMS = [
+    { id: "flowers", emoji: "🌸", name: "Flower Pots",   cost: 40,  cls: "flowers" },
+    { id: "bunting", emoji: "🎀", name: "Ribbon Party",  cost: 60,  cls: "bunting", repeat: 5 },
+    { id: "plant",   emoji: "🪴", name: "Cozy Plant",    cost: 80,  cls: "plant" },
+    { id: "lights",  emoji: "✨", name: "Fairy Lights",  cost: 120, cls: "lights", repeat: 6 },
+    { id: "castle",  emoji: "🏰", name: "Play Castle",   cost: 180, cls: "castle" },
+  ];
+  const ANIMALS = [
+    { id: "mimi",  emoji: "🐱", name: "Mimi the Cat",     fav: "milk" },
+    { id: "bibi",  emoji: "🐰", name: "Bibi the Bunny",   fav: "cupcake" },
+    { id: "toto",  emoji: "🐻", name: "Toto the Bear",    fav: "cookie" },
+    { id: "foxy",  emoji: "🦊", name: "Foxy the Fox",     fav: "donut" },
+    { id: "pao",   emoji: "🐼", name: "Pao the Panda",    fav: "cake" },
+    { id: "kiki",  emoji: "🐨", name: "Kiki the Koala",   fav: "icecream" },
+    { id: "luna",  emoji: "🦄", name: "Luna the Unicorn", fav: "rainbow" },
+    { id: "momo",  emoji: "🐶", name: "Momo the Puppy",   fav: "milk" },
+  ];
+  const RARES = [
+    { id: "froggy",  emoji: "🐸", name: "Prince Froggy",   fav: "boba",     rare: true },
+    { id: "hoot",    emoji: "🦉", name: "Professor Hoot",  fav: "cookie",   rare: true },
+    { id: "waddles", emoji: "🐧", name: "Captain Waddles", fav: "icecream", rare: true },
+  ];
+  const RARE_CHANCE = 0.15;
+  const QUEST_BONUS = 25;
+  const DIFFS = [
+    { patience: 30, minOrder: 1, maxOrder: 1 },
+    { patience: 24, minOrder: 1, maxOrder: 2 },
+    { patience: 18, minOrder: 2, maxOrder: 3 },
+  ];
+  const CUSTOMERS_PER_DAY = 8;
+  const SAVE_KEY = "ashiraPetCafe";
+
+  const $ = (id) => document.getElementById(id);
+
+  // ---------- Saved state ----------
+  let save = { coins: 0, day: 1, diff: 0, muted: false, owned: ["cupcake", "cookie", "milk"], decor: [], album: {} };
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (raw) save = Object.assign(save, JSON.parse(raw));
+  } catch (e) { /* fresh start */ }
+  const persist = () => { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {} };
+
+  // ---------- Sounds (WebAudio, no files) ----------
+  let audioCtx = null;
+  function tone(freq, dur, type, delay, vol) {
+    if (save.muted) return;
+    try {
+      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      const t = audioCtx.currentTime + (delay || 0);
+      const osc = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      osc.type = type || "sine";
+      osc.frequency.value = freq;
+      g.gain.setValueAtTime(vol || 0.12, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+      osc.connect(g).connect(audioCtx.destination);
+      osc.start(t);
+      osc.stop(t + dur);
+    } catch (e) {}
+  }
+  const sndPop     = () => tone(600, 0.08, "triangle");
+  const sndServe   = () => { tone(523, 0.15, "triangle"); tone(659, 0.15, "triangle", 0.08); tone(784, 0.25, "triangle", 0.16); };
+  const sndCoin    = () => { tone(988, 0.1, "square", 0, 0.06); tone(1319, 0.18, "square", 0.06, 0.06); };
+  const sndWrong   = () => { tone(300, 0.15, "sawtooth", 0, 0.06); tone(240, 0.25, "sawtooth", 0.1, 0.06); };
+  const sndSad     = () => { tone(440, 0.2, "sine"); tone(370, 0.3, "sine", 0.18); };
+  const sndBuy     = () => { tone(659, 0.1, "triangle"); tone(880, 0.2, "triangle", 0.08); };
+
+  // ---------- Screens ----------
+  function showScreen(name) {
+    document.querySelectorAll("section").forEach((s) => s.classList.remove("show"));
+    $("screen-" + name).classList.add("show");
+  }
+  function updateHud() {
+    $("coinCount").textContent = save.coins;
+    $("dayCount").textContent = save.day;
+    $("muteBtn").textContent = save.muted ? "🔇" : "🔊";
+  }
+
+  // ---------- Game state ----------
+  let order = [];        // item ids the customer wants
+  let tray = [];         // item ids on the tray
+  let customerNum = 0;   // 1-based within the day
+  let happyCount = 0;
+  let dayCoins = 0;
+  let streak = 0;
+  let currentAnimal = null;
+  let currentRare = false;
+  let quest = null;      // one per day, not persisted
+  let patience = 0;      // seconds left
+  let patienceMax = 1;
+  let patienceTimer = null;
+  let acceptingInput = false;
+
+  const unlockedItems = () => MENU_ITEMS.filter((m) => save.owned.includes(m.id));
+  const itemById = (id) => MENU_ITEMS.find((m) => m.id === id);
+
+  function renderDecor() {
+    const layer = $("decorLayer");
+    layer.innerHTML = "";
+    DECOR_ITEMS.forEach((d) => {
+      if (!save.decor.includes(d.id)) return;
+      const span = document.createElement("span");
+      span.className = "decor " + d.cls;
+      span.textContent = d.emoji.repeat(d.repeat || 1);
+      layer.appendChild(span);
+    });
+  }
+
+  function renderMenu() {
+    const menu = $("menu");
+    menu.innerHTML = "";
+    unlockedItems().forEach((item, i) => {
+      const btn = document.createElement("button");
+      btn.className = "menuBtn";
+      btn.innerHTML = item.emoji + "<small>" + item.name + "</small><span class='keyHint'>" + (i + 1) + "</span>";
+      btn.addEventListener("click", () => addToTray(item.id));
+      menu.appendChild(btn);
+    });
+  }
+
+  function renderTray() {
+    const trayEl = $("tray");
+    if (tray.length === 0) {
+      trayEl.innerHTML = "<span class='placeholder'>Tap treats to fill the tray!</span>";
+    } else {
+      trayEl.textContent = tray.map((id) => itemById(id).emoji).join(" ");
+    }
+  }
+
+  function addToTray(id) {
+    if (!acceptingInput || tray.length >= 3) return;
+    tray.push(id);
+    sndPop();
+    renderTray();
+  }
+  function clearTray() {
+    if (tray.length === 0) return;
+    tray = [];
+    sndPop();
+    renderTray();
+  }
+
+  function renderHearts() {
+    const frac = patience / patienceMax;
+    const full = Math.ceil(frac * 5);
+    $("hearts").textContent = "❤️".repeat(full) + "🤍".repeat(5 - full);
+    $("hearts").classList.toggle("low", frac < 0.3);
+  }
+
+  function react(emoji) {
+    const r = $("reaction");
+    r.textContent = emoji;
+    r.classList.remove("pop");
+    void r.offsetWidth;
+    r.classList.add("pop");
+  }
+
+  function flyCoins(n) {
+    const from = $("customer").getBoundingClientRect();
+    const to = $("coinCount").getBoundingClientRect();
+    const sx = from.left + from.width / 2;
+    const sy = from.top + from.height / 2;
+    const dx = to.left + to.width / 2 - sx;
+    const dy = to.top + to.height / 2 - sy;
+    for (let i = 0; i < n; i++) {
+      const c = document.createElement("span");
+      c.className = "flyCoin";
+      c.textContent = "🪙";
+      c.style.left = sx + "px";
+      c.style.top = sy + "px";
+      document.body.appendChild(c);
+      setTimeout(() => {
+        c.style.transform = "translate(" + dx + "px," + dy + "px) scale(.45)";
+        c.style.opacity = ".25";
+      }, 60 + i * 110);
+      setTimeout(() => c.remove(), 850 + i * 110);
+    }
+  }
+
+  function burst(emojis) {
+    const from = $("customer").getBoundingClientRect();
+    const sx = from.left + from.width / 2;
+    const sy = from.top + from.height / 3;
+    for (let i = 0; i < 6; i++) {
+      const b = document.createElement("span");
+      b.className = "burstBit";
+      b.textContent = emojis[i % emojis.length];
+      const ang = Math.PI * 2 * i / 6 + Math.random() * 0.6;
+      b.style.left = sx + "px";
+      b.style.top = sy + "px";
+      b.style.setProperty("--dx", Math.cos(ang) * 60 + "px");
+      b.style.setProperty("--dy", (Math.sin(ang) * 40 - 40) + "px");
+      document.body.appendChild(b);
+      setTimeout(() => b.remove(), 900);
+    }
+  }
+
+  // ---------- Day flow ----------
+  function startDay() {
+    customerNum = 0;
+    happyCount = 0;
+    dayCoins = 0;
+    streak = 0;
+    $("streakTag").style.display = "none";
+    makeQuest();
+    renderQuest();
+    renderDecor();
+    renderMenu();
+    showScreen("play");
+    nextCustomer();
+  }
+
+  // ---------- Daily quest ----------
+  function makeQuest() {
+    const type = ["item", "streak", "happy"][Math.floor(Math.random() * 3)];
+    if (type === "item") {
+      const pool = unlockedItems();
+      const item = pool[Math.floor(Math.random() * pool.length)];
+      quest = { type: "item", itemId: item.id, target: 3, progress: 0, done: false };
+    } else if (type === "streak") {
+      quest = { type: "streak", target: 3, progress: 0, done: false };
+    } else {
+      quest = { type: "happy", target: 6, progress: 0, done: false };
+    }
+  }
+  function questText() {
+    const count = "  (" + Math.min(quest.progress, quest.target) + "/" + quest.target + ")";
+    if (quest.type === "item") return "🎯 Today: serve " + quest.target + " × " + itemById(quest.itemId).emoji + count;
+    if (quest.type === "streak") return "🎯 Today: get " + quest.target + " serves in a row!" + count;
+    return "🎯 Today: make " + quest.target + " friends happy!" + count;
+  }
+  function renderQuest() {
+    const bar = $("questBar");
+    bar.classList.toggle("done", quest.done);
+    bar.textContent = quest.done ? "🎯 Quest complete! +" + QUEST_BONUS + " 🪙" : questText();
+  }
+  function questUpdate() {
+    if (quest.done) return;
+    if (quest.type === "item") quest.progress += order.filter((id) => id === quest.itemId).length;
+    else if (quest.type === "streak") quest.progress = Math.max(quest.progress, streak);
+    else quest.progress = happyCount;
+    if (quest.progress >= quest.target) {
+      quest.done = true;
+      save.coins += QUEST_BONUS;
+      dayCoins += QUEST_BONUS;
+      persist();
+      updateHud();
+      sndBuy();
+    }
+    renderQuest();
+  }
+
+  function nextCustomer() {
+    customerNum++;
+    if (customerNum > CUSTOMERS_PER_DAY) { endDay(); return; }
+    $("dayProgress").textContent = "Friend " + customerNum + " of " + CUSTOMERS_PER_DAY;
+
+    currentRare = Math.random() < RARE_CHANCE;
+    const list = currentRare ? RARES : ANIMALS;
+    currentAnimal = list[Math.floor(Math.random() * list.length)];
+    const animal = currentAnimal;
+    const diff = DIFFS[save.diff];
+    const pool = unlockedItems();
+    let count = diff.minOrder + Math.floor(Math.random() * (diff.maxOrder - diff.minOrder + 1));
+    if (currentRare) count = Math.min(3, count + 1);
+    order = [];
+    for (let i = 0; i < count; i++) order.push(pool[Math.floor(Math.random() * pool.length)].id);
+
+    tray = [];
+    renderTray();
+    patienceMax = diff.patience;
+    patience = patienceMax;
+    renderHearts();
+
+    const cust = $("customer");
+    $("custEmoji").textContent = animal.emoji;
+    $("custEmoji").classList.remove("happyJump");
+    cust.classList.remove("in", "out");
+    cust.classList.toggle("rare", currentRare);
+    $("orderBubble").classList.remove("show");
+    $("orderBubble").classList.toggle("rare", currentRare);
+    $("orderItems").textContent = order.map((id) => itemById(id).emoji).join(" ");
+    $("custName").textContent = animal.name + (currentRare ? " ✨" : "");
+
+    setTimeout(() => {
+      cust.classList.add("in");
+      setTimeout(() => {
+        $("orderBubble").classList.add("show");
+        acceptingInput = true;
+        patienceTimer = setInterval(tickPatience, 100);
+      }, 450);
+    }, 350);
+  }
+
+  function tickPatience() {
+    patience -= 0.1;
+    renderHearts();
+    if (patience <= 0) customerLeaves(false);
+  }
+
+  function sameOrder(a, b) {
+    if (a.length !== b.length) return false;
+    const s = (arr) => arr.slice().sort().join(",");
+    return s(a) === s(b);
+  }
+
+  function serve() {
+    if (!acceptingInput) return;
+    if (tray.length === 0) { $("orderBubble").classList.add("shake"); setTimeout(() => $("orderBubble").classList.remove("shake"), 450); return; }
+    if (sameOrder(tray, order)) {
+      customerLeaves(true);
+    } else {
+      sndWrong();
+      streak = 0;
+      $("streakTag").style.display = "none";
+      patience = Math.max(0.5, patience - patienceMax * 0.15);
+      const bubble = $("orderBubble");
+      bubble.classList.add("shake");
+      setTimeout(() => bubble.classList.remove("shake"), 450);
+      tray = [];
+      renderTray();
+    }
+  }
+
+  function customerLeaves(happy) {
+    acceptingInput = false;
+    clearInterval(patienceTimer);
+    const cust = $("customer");
+    $("orderBubble").classList.remove("show");
+
+    if (happy) {
+      happyCount++;
+      streak++;
+      let base = order.length * 8;
+      let tip = Math.round(12 * (patience / patienceMax));
+      if (currentRare) { base *= 2; tip *= 3; }
+      let earned = base + tip;
+      if (streak >= 3) {
+        earned += 5;
+        $("streakTag").style.display = "block";
+      }
+      save.coins += earned;
+      dayCoins += earned;
+      save.album[currentAnimal.id] = (save.album[currentAnimal.id] || 0) + 1;
+      persist();
+      updateHud();
+      questUpdate();
+      sndServe();
+      setTimeout(sndCoin, 250);
+      react(currentRare ? "🌟 +" + earned : tip > 8 ? "💖 +" + earned : "😊 +" + earned);
+      flyCoins(Math.min(4, 1 + Math.floor(earned / 15)));
+      burst(currentRare ? ["🌟", "✨", "💖"] : ["💕", "💖", "⭐"]);
+      $("custEmoji").classList.add("happyJump");
+      setTimeout(() => { $("custEmoji").classList.remove("happyJump"); cust.classList.add("out"); }, 1000);
+      setTimeout(nextCustomer, 1600);
+    } else {
+      sndSad();
+      streak = 0;
+      $("streakTag").style.display = "none";
+      react("💧");
+      cust.classList.add("out");
+      setTimeout(nextCustomer, 1100);
+    }
+  }
+
+  function endDay() {
+    const stars = happyCount >= 8 ? 3 : happyCount >= 6 ? 2 : happyCount >= 4 ? 1 : 0;
+    $("dayEndTitle").textContent = "Day " + save.day + " complete!";
+    $("dayStars").textContent = stars > 0 ? "⭐".repeat(stars) : "🌙";
+    $("dayStats").innerHTML =
+      "Happy friends: <b>" + happyCount + " / " + CUSTOMERS_PER_DAY + "</b><br>" +
+      "Coins earned: <b>🪙 " + dayCoins + "</b><br>" +
+      (quest.done ? "🎯 Quest complete! ✔" : "🎯 Quest: not this time!") +
+      (stars === 3 ? "<br>💕 A perfect café day!" : stars === 0 ? "<br>Tomorrow will be sweeter! 🌷" : "");
+    save.day++;
+    persist();
+    updateHud();
+    showScreen("dayend");
+    if (stars === 3) confetti();
+  }
+
+  function confetti() {
+    const bits = ["🎉", "💖", "⭐", "🧁", "🌸"];
+    for (let i = 0; i < 24; i++) {
+      const b = document.createElement("span");
+      b.className = "confettiBit";
+      b.textContent = bits[i % bits.length];
+      b.style.left = Math.random() * 100 + "vw";
+      b.style.animationDelay = Math.random() * 0.8 + "s";
+      document.body.appendChild(b);
+      setTimeout(() => b.remove(), 3400);
+    }
+  }
+
+  // ---------- Shop ----------
+  let shopTab = "menu";
+  function renderShop() {
+    const list = $("shopList");
+    list.innerHTML = "";
+    const items = shopTab === "menu" ? MENU_ITEMS.filter((m) => m.cost > 0) : DECOR_ITEMS;
+    const ownedList = shopTab === "menu" ? save.owned : save.decor;
+    items.forEach((item) => {
+      const row = document.createElement("div");
+      row.className = "shopRow";
+      const owned = ownedList.includes(item.id);
+      const btn = document.createElement("button");
+      btn.className = "buyBtn" + (owned ? " owned" : "");
+      if (owned) {
+        btn.textContent = "Yours! ✔";
+        btn.disabled = true;
+      } else {
+        btn.textContent = "🪙 " + item.cost;
+        btn.disabled = save.coins < item.cost;
+        btn.addEventListener("click", () => {
+          save.coins -= item.cost;
+          ownedList.push(item.id);
+          persist();
+          updateHud();
+          sndBuy();
+          renderShop();
+        });
+      }
+      row.innerHTML = "<span class='icon'>" + item.emoji + "</span>" +
+        "<span class='info'>" + item.name +
+        "<small>" + (shopTab === "menu" ? "New treat for the menu!" : "Decorates your café!") + "</small></span>";
+      row.appendChild(btn);
+      list.appendChild(row);
+    });
+  }
+
+  // ---------- Friend album ----------
+  function renderAlbum() {
+    const grid = $("albumGrid");
+    grid.innerHTML = "";
+    ANIMALS.concat(RARES).forEach((a) => {
+      const n = save.album[a.id] || 0;
+      const card = document.createElement("div");
+      card.className = "albumCard" + (a.rare ? " rareCard" : "") + (n === 0 ? " locked" : "");
+      card.innerHTML =
+        "<div class='face'>" + (n > 0 ? a.emoji : "❔") + "</div>" +
+        "<div class='aname'>" + (n > 0 ? a.name : "???") + "</div>" +
+        "<div class='meta'>" + (n > 0 ? "Served ×" + n + "<br>Loves " + itemById(a.fav).emoji : "Serve to meet!") + "</div>" +
+        (a.rare ? "<span class='rareTag'>RARE ✨</span>" : "");
+      grid.appendChild(card);
+    });
+  }
+
+  // ---------- Wiring ----------
+  document.querySelectorAll(".diffBtn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      save.diff = Number(btn.dataset.diff);
+      persist();
+      document.querySelectorAll(".diffBtn").forEach((b) => b.classList.toggle("active", b === btn));
+    });
+  });
+  document.querySelector(".diffBtn[data-diff='" + save.diff + "']").classList.add("active");
+
+  document.querySelectorAll(".tabBtn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      shopTab = btn.dataset.tab;
+      document.querySelectorAll(".tabBtn").forEach((b) => b.classList.toggle("active", b === btn));
+      renderShop();
+    });
+  });
+
+  let shopReturn = "start";
+  let albumReturn = "start";
+  $("playBtn").addEventListener("click", startDay);
+  $("nextDayBtn").addEventListener("click", startDay);
+  $("homeBtn").addEventListener("click", () => showScreen("start"));
+  $("shopFromStart").addEventListener("click", () => { shopReturn = "start"; renderShop(); showScreen("shop"); });
+  $("shopFromEnd").addEventListener("click", () => { shopReturn = "dayend"; renderShop(); showScreen("shop"); });
+  $("shopBackBtn").addEventListener("click", () => showScreen(shopReturn));
+  $("albumFromStart").addEventListener("click", () => { albumReturn = "start"; renderAlbum(); showScreen("album"); });
+  $("albumFromEnd").addEventListener("click", () => { albumReturn = "dayend"; renderAlbum(); showScreen("album"); });
+  $("albumBackBtn").addEventListener("click", () => showScreen(albumReturn));
+  let resetArmed = false;
+  let resetTimer = null;
+  $("resetBtn").addEventListener("click", () => {
+    if (!resetArmed) {
+      resetArmed = true;
+      $("resetBtn").textContent = "⚠️ Erase all progress? Tap again!";
+      resetTimer = setTimeout(() => {
+        resetArmed = false;
+        $("resetBtn").textContent = "🔄 Reset Game";
+      }, 4000);
+      return;
+    }
+    clearTimeout(resetTimer);
+    resetArmed = false;
+    try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
+    save = { coins: 0, day: 1, diff: 0, muted: false, owned: ["cupcake", "cookie", "milk"], decor: [], album: {} };
+    document.querySelectorAll(".diffBtn").forEach((b) => b.classList.toggle("active", b.dataset.diff === "0"));
+    updateHud();
+    $("resetBtn").textContent = "✨ Fresh new café!";
+    setTimeout(() => { $("resetBtn").textContent = "🔄 Reset Game"; }, 1800);
+  });
+
+  $("serveBtn").addEventListener("click", serve);
+  $("clearBtn").addEventListener("click", clearTray);
+  $("muteBtn").addEventListener("click", () => { save.muted = !save.muted; persist(); updateHud(); });
+
+  document.addEventListener("keydown", (e) => {
+    if (!$("screen-play").classList.contains("show")) return;
+    if (e.key === "Enter") { serve(); }
+    else if (e.key === "Backspace" || e.key === "Delete") { clearTray(); }
+    else {
+      const n = Number(e.key);
+      const pool = unlockedItems();
+      if (n >= 1 && n <= pool.length) addToTray(pool[n - 1].id);
+    }
+  });
+
+  updateHud();
+})();
+</script>
+</body>
+</html>
